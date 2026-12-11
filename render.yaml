@@ -1,0 +1,25 @@
+# Render Blueprint ($0/mo Free Web Service + external Neon Free Postgres + Auth0 Free Tier)
+# Deploy via Render Dashboard -> New -> Blueprint -> connect Scrumrot/waymark
+services:
+  - type: web
+    name: waymark
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerCommand: node dist/start-all.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: OIDC_ISSUER
+        sync: false
+      - key: OIDC_AUDIENCE
+        sync: false
+      - key: OIDC_JWKS_URL
+        sync: false
+      - key: OIDC_CLIENT_ID
+        sync: false
+      - key: OIDC_ROLES_CLAIM
+        value: waymark_roles
+      - key: OIDC_SCOPE
+        value: openid profile email
