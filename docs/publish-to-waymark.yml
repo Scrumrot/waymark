@@ -1,0 +1,246 @@
+# Copy this file into your product repository (e.g. Scrumrot/formationjs) at:
+#   .github/workflows/publish-to-waymark.yml
+#
+# Required GitHub Repository Secrets (Settings -> Secrets and variables -> Actions):
+#   WAYMARK_AUTH0_CLIENT_ID      - Auth0 Machine-to-Machine Application Client ID
+#   WAYMARK_AUTH0_CLIENT_SECRET  - Auth0 Machine-to-Machine Application Client Secret
+#
+# Fires automatically whenever a GitHub Release is published, AND can be run on
+# demand from the GitHub "Actions" tab via "Run workflow" (workflow_dispatch).
+
+name: Publish Release to Waymark
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Semantic version tag (e.g. v0.1.0)"
+        required: true
+        default: "v0.1.0"
+      headline:
+        description: "Short changelog headline (4–140 chars)"
+        required: true
+        default: "Deterministic full-stack schema compiler with OIDC and Postgres migrations"
+      channel:
+        description: "Release channel"
+        required: true
+        type: choice
+        options: [stable, beta, canary]
+        default: stable
+      impact_score:
+        description: "Customer impact score (1–10)"
+        required: true
+        default: "8"
+      notice_kind:
+        description: "Release notice variant"
+        required: true
+        type: choice
+        options: [feature, improvement, breaking-change]
+        default: feature
+      summary:
+        description: "Release summary"
+        required: true
+        default: "Compile JSON Schema, OpenAPI, or Zod schemas into Hono/Axum APIs, Postgres migrations, typed clients, and MUI/shadcn React pages."
+      affected_versions:
+        description: "Affected versions (required only when notice_kind is breaking-change)"
+        required: false
+        default: "< v0.1.0"
+      migration_guide:
+        description: "Migration steps (required only when notice_kind is breaking-change, min 10 chars)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+env:
+  WAYMARK_URL: "https://waymark-420m.onrender.com"
+  AUTH0_DOMAIN: "dev-sxo0gygonb21zisf.us.auth0.com"
+  AUTH0_AUDIENCE: "https://api.waymark.app"
+
+jobs:
+  publish-changelog:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Publish release entry to Waymark API
+        env:
+          AUTH0_CLIENT_ID: ${{ secrets.WAYMARK_AUTH0_CLIENT_ID }}
+          AUTH0_CLIENT_SECRET: ${{ secrets.WAYMARK_AUTH0_CLIENT_SECRET }}
+          EVENT_NAME: ${{ github.event_name }}
+          REPO_URL: ${{ github.server_url }}/${{ github.repository }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          RELEASE_NAME: ${{ github.event.release.name }}
+          RELEASE_BODY: ${{ github.event.release.body }}
+          RELEASE_URL: ${{ github.event.release.html_url }}
+          RELEASE_PRERELEASE: ${{ github.event.release.prerelease }}
+          INPUT_VERSION: ${{ inputs.version }}
+          INPUT_HEADLINE: ${{ inputs.headline }}
+          INPUT_CHANNEL: ${{ inputs.channel }}
+          INPUT_IMPACT: ${{ inputs.impact_score }}
+          INPUT_KIND: ${{ inputs.notice_kind }}
+          INPUT_SUMMARY: ${{ inputs.summary }}
+          INPUT_AFFECTED: ${{ inputs.affected_versions }}
+          INPUT_MIGRATION: ${{ inputs.migration_guide }}
+        run: |
+          node --input-type=module <<'EOF'
+          const required = (name) => {
+            const val = (process.env[name] ?? "").trim();
+            if (!val) {
+              console.error(`Missing required secret or env var: ${name}`);
+              process.exit(1);
+            }
+            return val;
+          };
+
+          const waymarkUrl = required("WAYMARK_URL").replace(/\/+$/, "");
+          const auth0Domain = required("AUTH0_DOMAIN").replace(/^https?:\/\//, "").replace(/\/+$/, "");
+          const audience = required("AUTH0_AUDIENCE");
+          const clientId = required("AUTH0_CLIENT_ID");
+          const clientSecret = required("AUTH0_CLIENT_SECRET");
+
+          // 1. Wake up Render Free tier if idle (polls /api/health up to 90s)
+          const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+          let healthy = false;
+          for (let attempt = 1; attempt <= 18; attempt++) {
+            try {
+              const res = await fetch(`${waymarkUrl}/api/health`);
+              if (res.ok) {
+                healthy = true;
+                break;
+              }
+              console.log(`Warmup attempt ${attempt}/18: HTTP ${res.status}`);
+            } catch (err) {
+              console.log(`Warmup attempt ${attempt}/18: waiting for container (${err.message})`);
+            }
+            await sleep(5000);
+          }
+          if (!healthy) {
+            console.error(`Waymark at ${waymarkUrl}/api/health did not become healthy within 90s.`);
+            process.exit(1);
+          }
+
+          // 2. Mint short-lived OIDC access token via Auth0 Client Credentials
+          const tokenRes = await fetch(`https://${auth0Domain}/oauth/token`, {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({
+              grant_type: "client_credentials",
+              client_id: clientId,
+              client_secret: clientSecret,
+              audience,
+            }),
+          });
+          if (!tokenRes.ok) {
+            console.error(`Auth0 token exchange failed (${tokenRes.status}):`, await tokenRes.text());
+            process.exit(1);
+          }
+          const { access_token: token } = await tokenRes.json();
+
+          // 3. Build validated Waymark Release payload
+          const clamp = (str, min, max, fallback) => {
+            const clean = (str ?? "").replace(/\s+/g, " ").trim() || fallback;
+            const padded = clean.length < min ? `${clean} release` : clean;
+            return padded.slice(0, max);
+          };
+
+          const isDispatch = process.env.EVENT_NAME === "workflow_dispatch";
+          const version = isDispatch
+            ? process.env.INPUT_VERSION.trim()
+            : (process.env.RELEASE_TAG ?? "").trim();
+
+          const channel = isDispatch
+            ? process.env.INPUT_CHANNEL
+            : /-(canary|alpha|next)/i.test(version)
+              ? "canary"
+              : process.env.RELEASE_PRERELEASE === "true" || /-(beta|rc)/i.test(version)
+                ? "beta"
+                : "stable";
+
+          const rawTitle = isDispatch
+            ? process.env.INPUT_HEADLINE
+            : (process.env.RELEASE_NAME || "").replace(version, "").replace(/^[\s:—–-]+/, "") ||
+              `Release ${version}`;
+          const headline = clamp(rawTitle, 4, 140, `Release ${version}`);
+
+          const rawBody = (process.env.RELEASE_BODY ?? "").trim();
+          const breakingMatch = /(?:##+\s*Breaking Changes?|BREAKING CHANGE:?)\s*([\s\S]+)/i.exec(rawBody);
+
+          const notice = isDispatch
+            ? process.env.INPUT_KIND === "breaking-change"
+              ? {
+                  kind: "breaking-change",
+                  summary: clamp(process.env.INPUT_SUMMARY, 1, 2000, headline),
+                  affectedVersions: clamp(process.env.INPUT_AFFECTED, 1, 120, `< ${version}`),
+                  migrationGuide: clamp(
+                    process.env.INPUT_MIGRATION,
+                    10,
+                    4000,
+                    "Review the release notes and run npx formation sync before deploying.",
+                  ),
+                }
+              : process.env.INPUT_KIND === "improvement"
+                ? {
+                    kind: "improvement",
+                    summary: clamp(process.env.INPUT_SUMMARY, 1, 2000, headline),
+                  }
+                : {
+                    kind: "feature",
+                    summary: clamp(process.env.INPUT_SUMMARY, 1, 2000, headline),
+                    docsUrl: process.env.REPO_URL,
+                  }
+            : breakingMatch
+              ? {
+                  kind: "breaking-change",
+                  summary: clamp(rawBody.split("\n")[0], 1, 2000, headline),
+                  affectedVersions: `< ${version}`,
+                  migrationGuide: clamp(
+                    breakingMatch[1],
+                    10,
+                    4000,
+                    `See full migration details at ${process.env.RELEASE_URL}`,
+                  ),
+                }
+              : {
+                  kind: "feature",
+                  summary: clamp(rawBody, 1, 2000, headline),
+                  ...(process.env.RELEASE_URL ? { docsUrl: process.env.RELEASE_URL } : {}),
+                };
+
+          const impactScore = isDispatch
+            ? Math.min(10, Math.max(1, Number(process.env.INPUT_IMPACT) || 5))
+            : notice.kind === "breaking-change"
+              ? 9
+              : channel === "stable"
+                ? 7
+                : 5;
+
+          const linkUrl = process.env.RELEASE_URL || process.env.REPO_URL;
+          const payload = {
+            version,
+            headline,
+            channel,
+            publishedOn: new Date().toISOString().slice(0, 10),
+            impactScore,
+            notice,
+            ...(linkUrl ? { links: [{ label: "GitHub Release", url: linkUrl }] } : {}),
+          };
+
+          // 4. POST /api/releases to Waymark
+          const createRes = await fetch(`${waymarkUrl}/api/releases`, {
+            method: "POST",
+            headers: {
+              authorization: `Bearer ${token}`,
+              "content-type": "application/json",
+            },
+            body: JSON.stringify(payload),
+          });
+          const answer = await createRes.text();
+          if (createRes.status !== 201) {
+            console.error(`Waymark POST /api/releases failed (${createRes.status}): ${answer}`);
+            process.exit(1);
+          }
+          console.log(`Published ${version} to ${waymarkUrl}:`, answer);
+          EOF
