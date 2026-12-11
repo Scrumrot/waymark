@@ -1,0 +1,66 @@
+{
+  "server": {
+    "api": "hono",
+    "db": "postgres",
+    "client": "fetch",
+    "auth": "oidc",
+    "out": "src/resources",
+    "app": "src/app.ts",
+    "migrations": "migrations",
+    "openapi": "/openapi.json"
+  },
+  "web": {
+    "state": "zustand",
+    "ui": "mui",
+    "list": "page",
+    "app": "src/web/pages.tsx"
+  },
+  "resources": [
+    {
+      "schema": "schemas/release.json",
+      "name": "Release",
+      "plural": "releases",
+      "access": {
+        "list": "anyone",
+        "read": "anyone",
+        "create": ["maintainer", "admin"],
+        "update": ["maintainer", "admin"],
+        "delete": ["admin"]
+      }
+    },
+    {
+      "schema": "schemas/roadmap-item.json",
+      "name": "RoadmapItem",
+      "plural": "roadmap-items",
+      "access": {
+        "list": "anyone",
+        "read": "anyone",
+        "create": ["maintainer", "admin"],
+        "update": ["maintainer", "admin"],
+        "delete": ["admin"]
+      }
+    },
+    {
+      "schema": "schemas/feedback-item.json",
+      "name": "FeedbackItem",
+      "plural": "feedback-items",
+      "access": {
+        "list": "anyone",
+        "read": "signed-in",
+        "create": "signed-in",
+        "update": ["maintainer", "admin"],
+        "delete": ["admin"]
+      }
+    },
+    {
+      "schema": "schemas/webhook-endpoint.json",
+      "name": "WebhookEndpoint",
+      "plural": "webhook-endpoints",
+      "access": {
+        "read": ["maintainer", "admin"],
+        "write": ["maintainer", "admin"],
+        "delete": ["admin"]
+      }
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "WebhookEndpoint",
+  "description": "Pro-tier release notification webhook subscriber.",
+  "type": "object",
+  "required": ["id", "label", "targetUrl", "createdAt", "updatedAt"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid",
+      "readOnly": true
+    },
+    "label": {
+      "type": "string",
+      "title": "Subscriber Label",
+      "description": "Human-readable name for the destination system.",
+      "minLength": 2,
+      "maxLength": 80,
+      "examples": ["Production Release Bot"]
+    },
+    "targetUrl": {
+      "type": "string",
+      "title": "Target URL",
+      "description": "HTTPS endpoint receiving release notification payloads.",
+      "format": "uri",
+      "minLength": 8,
+      "maxLength": 500,
+      "examples": ["https://hooks.acme.dev/waymark/releases"]
+    },
+    "channelFilter": {
+      "type": "string",
+      "title": "Channel Filter",
+      "description": "Which release events trigger deliveries to this endpoint.",
+      "oneOf": [
+        { "const": "all", "title": "All Channels" },
+        { "const": "stable-only", "title": "Stable Only" },
+        { "const": "breaking-only", "title": "Breaking Changes Only" }
+      ],
+      "default": "stable-only"
+    },
+    "enabled": {
+      "type": "boolean",
+      "title": "Enabled",
+      "description": "Deliver release notifications to this subscriber.",
+      "default": true
+    },
+    "notes": {
+      "type": "string",
+      "title": "Operational Notes",
+      "description": "Owner contact, escalation Slack channel, or rotation schedule.",
+      "maxLength": 500,
+      "examples": ["Owned by #platform-release-ops; rotated quarterly."]
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time",
+      "readOnly": true
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time",
+      "readOnly": true
+    }
+  }
+}

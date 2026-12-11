@@ -1,0 +1,490 @@
+{
+  "version": 1,
+  "migrations": ["0001_create_tasks.sql", "0002_update.sql"],
+  "tables": [
+    {
+      "name": "feedback_items",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": false,
+          "primaryKey": true,
+          "default": "gen_random_uuid()",
+          "identity": false,
+          "checks": []
+        },
+        {
+          "name": "title",
+          "type": "text",
+          "nullable": false,
+          "primaryKey": false,
+          "identity": false,
+          "checks": [
+            {
+              "name": "feedback_items_title_min_length",
+              "expression": "char_length(\"title\") >= 4"
+            },
+            {
+              "name": "feedback_items_title_max_length",
+              "expression": "char_length(\"title\") <= 140"
+            }
+          ]
+        },
+        {
+          "name": "category",
+          "type": "text",
+          "nullable": false,
+          "primaryKey": false,
+          "identity": false,
+          "checks": [
+            {
+              "name": "feedback_items_category_in",
+              "expression": "\"category\" in ('feature-request', 'integration', 'dx-ergonomics', 'bug')"
+            }
+          ]
+        },
+        {
+          "name": "urgency",
+          "type": "text",
+          "nullable": true,
+          "default": "'important'",
+          "primaryKey": false,
+          "identity": false,
+          "checks": [
+            {
+              "name": "feedback_items_urgency_in",
+              "expression": "\"urgency\" in ('nice-to-have', 'important', 'blocking')"
+            }
+          ]
+        },
+        {
+          "name": "plan_tier",
+          "type": "text",
+          "nullable": true,
+          "default": "'free'",
+          "primaryKey": false,
+          "identity": false,
+          "checks": [
+            {
+              "name": "feedback_items_plan_tier_in",
+              "expression": "\"plan_tier\" in ('free', 'pro', 'team', 'enterprise')"
+            }
+          ]
+        },
+        {
+          "name": "team_seats",
+          "type": "integer",
+          "nullable": true,
+          "default": "5",
+          "primaryKey": false,
+          "identity": false,
+          "checks": [
+            {
+              "name": "feedback_items_team_seats_min",
+              "expression": "\"team_seats\" >= 1"
+            },
+            {
+              "name": "feedback_items_team_seats_max",
+              "expression": "\"team_seats\" <= 10000"
+            }
+          ]
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "nullable": true,
+          "default": "'open'",
+          "primaryKey": false,
+          "identity": false,
+          "checks": [
+            {
+              "name": "feedback_items_status_in",
+              "expression": "\"status\" in ('open', 'under-review', 'planned', 'declined')"
+            }
+          ]
+        },
+        {
+          "name": "details",
+          "type": "text",
+          "nullable": true,
+          "primaryKey": false,
+          "identity": false,
+          "checks": [
+            {
+              "name": "feedback_items_details_max_length",
+              "expression": "char_length(\"details\") <= 3000"
+            }
+          ]
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "default": "now()",
+          "primaryKey": false,
+          "identity": false,
+          "checks": []
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "default": "now()",
+          "primaryKey": false,
+          "identity": false,
+          "checks": []
+        }
+      ]
+    },
+    {
+      "name": "releases",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": false,
+          "primaryKey": true,
+          "default": "gen_random_uuid()",
+          "identity": false,
+          "checks": []
+        },
+        {
+          "name": "version",
+          "type": "text",
+          "nullable": false,
+          "primaryKey": false,
+          "identity": false,
+          "checks": [
+            {
+              "name": "releases_version_min_length",
+              "expression": "char_length(\"version\") >= 5"
+            },
+            {
+              "name": "releases_version_max_length",
+              "expression": "char_length(\"version\") <= 32"
+            }
+          ]
+        },
+        {
+          "name": "headline",
+          "type": "text",
+          "nullable": false,
+          "primaryKey": false,
+          "identity": false,
+          "checks": [
+            {
+              "name": "releases_headline_min_length",
+              "expression": "char_length(\"headline\") >= 4"
+            },
+            {
+              "name": "releases_headline_max_length",
+              "expression": "char_length(\"headline\") <= 140"
+            }
+          ]
+        },
+        {
+          "name": "channel",
+          "type": "text",
+          "nullable": true,
+          "default": "'stable'",
+          "primaryKey": false,
+          "identity": false,
+          "checks": [
+            {
+              "name": "releases_channel_in",
+              "expression": "\"channel\" in ('stable', 'beta', 'canary')"
+            }
+          ]
+        },
+        {
+          "name": "published_on",
+          "type": "date",
+          "nullable": false,
+          "primaryKey": false,
+          "identity": false,
+          "checks": []
+        },
+        {
+          "name": "impact_score",
+          "type": "integer",
+          "nullable": true,
+          "default": "5",
+          "primaryKey": false,
+          "identity": false,
+          "checks": [
+            {
+              "name": "releases_impact_score_min",
+              "expression": "\"impact_score\" >= 1"
+            },
+            {
+              "name": "releases_impact_score_max",
+              "expression": "\"impact_score\" <= 10"
+            }
+          ]
+        },
+        {
+          "name": "notice",
+          "type": "jsonb",
+          "nullable": false,
+          "primaryKey": false,
+          "identity": false,
+          "checks": []
+        },
+        {
+          "name": "links",
+          "type": "jsonb",
+          "nullable": true,
+          "primaryKey": false,
+          "identity": false,
+          "checks": []
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "default": "now()",
+          "primaryKey": false,
+          "identity": false,
+          "checks": []
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "default": "now()",
+          "primaryKey": false,
+          "identity": false,
+          "checks": []
+        }
+      ]
+    },
+    {
+      "name": "roadmap_items",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": false,
+          "primaryKey": true,
+          "default": "gen_random_uuid()",
+          "identity": false,
+          "checks": []
+        },
+        {
+          "name": "title",
+          "type": "text",
+          "nullable": false,
+          "primaryKey": false,
+          "identity": false,
+          "checks": [
+            {
+              "name": "roadmap_items_title_min_length",
+              "expression": "char_length(\"title\") >= 4"
+            },
+            {
+              "name": "roadmap_items_title_max_length",
+              "expression": "char_length(\"title\") <= 140"
+            }
+          ]
+        },
+        {
+          "name": "stage",
+          "type": "text",
+          "nullable": true,
+          "default": "'planned'",
+          "primaryKey": false,
+          "identity": false,
+          "checks": [
+            {
+              "name": "roadmap_items_stage_in",
+              "expression": "\"stage\" in ('planned', 'in-progress', 'beta', 'shipped')"
+            }
+          ]
+        },
+        {
+          "name": "area",
+          "type": "text",
+          "nullable": false,
+          "primaryKey": false,
+          "identity": false,
+          "checks": [
+            {
+              "name": "roadmap_items_area_in",
+              "expression": "\"area\" in ('api', 'sdk', 'dashboard', 'webhooks', 'security')"
+            }
+          ]
+        },
+        {
+          "name": "target_date",
+          "type": "date",
+          "nullable": true,
+          "primaryKey": false,
+          "identity": false,
+          "checks": []
+        },
+        {
+          "name": "upvotes",
+          "type": "bigint",
+          "nullable": true,
+          "default": "1",
+          "primaryKey": false,
+          "identity": false,
+          "checks": [
+            {
+              "name": "roadmap_items_upvotes_min",
+              "expression": "\"upvotes\" >= 0"
+            }
+          ]
+        },
+        {
+          "name": "tier",
+          "type": "text",
+          "nullable": true,
+          "default": "'all-plans'",
+          "primaryKey": false,
+          "identity": false,
+          "checks": [
+            {
+              "name": "roadmap_items_tier_in",
+              "expression": "\"tier\" in ('all-plans', 'pro', 'enterprise')"
+            }
+          ]
+        },
+        {
+          "name": "description",
+          "type": "text",
+          "nullable": true,
+          "primaryKey": false,
+          "identity": false,
+          "checks": [
+            {
+              "name": "roadmap_items_description_max_length",
+              "expression": "char_length(\"description\") <= 2000"
+            }
+          ]
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "default": "now()",
+          "primaryKey": false,
+          "identity": false,
+          "checks": []
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "default": "now()",
+          "primaryKey": false,
+          "identity": false,
+          "checks": []
+        }
+      ]
+    },
+    {
+      "name": "webhook_endpoints",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": false,
+          "primaryKey": true,
+          "default": "gen_random_uuid()",
+          "identity": false,
+          "checks": []
+        },
+        {
+          "name": "label",
+          "type": "text",
+          "nullable": false,
+          "primaryKey": false,
+          "identity": false,
+          "checks": [
+            {
+              "name": "webhook_endpoints_label_min_length",
+              "expression": "char_length(\"label\") >= 2"
+            },
+            {
+              "name": "webhook_endpoints_label_max_length",
+              "expression": "char_length(\"label\") <= 80"
+            }
+          ]
+        },
+        {
+          "name": "target_url",
+          "type": "text",
+          "nullable": false,
+          "primaryKey": false,
+          "identity": false,
+          "checks": [
+            {
+              "name": "webhook_endpoints_target_url_min_length",
+              "expression": "char_length(\"target_url\") >= 8"
+            },
+            {
+              "name": "webhook_endpoints_target_url_max_length",
+              "expression": "char_length(\"target_url\") <= 500"
+            }
+          ]
+        },
+        {
+          "name": "channel_filter",
+          "type": "text",
+          "nullable": true,
+          "default": "'stable-only'",
+          "primaryKey": false,
+          "identity": false,
+          "checks": [
+            {
+              "name": "webhook_endpoints_channel_filter_in",
+              "expression": "\"channel_filter\" in ('all', 'stable-only', 'breaking-only')"
+            }
+          ]
+        },
+        {
+          "name": "enabled",
+          "type": "boolean",
+          "nullable": true,
+          "default": "true",
+          "primaryKey": false,
+          "identity": false,
+          "checks": []
+        },
+        {
+          "name": "notes",
+          "type": "text",
+          "nullable": true,
+          "primaryKey": false,
+          "identity": false,
+          "checks": [
+            {
+              "name": "webhook_endpoints_notes_max_length",
+              "expression": "char_length(\"notes\") <= 500"
+            }
+          ]
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "default": "now()",
+          "primaryKey": false,
+          "identity": false,
+          "checks": []
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "default": "now()",
+          "primaryKey": false,
+          "identity": false,
+          "checks": []
+        }
+      ]
+    }
+  ]
+}

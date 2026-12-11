@@ -1,0 +1,203 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Release",
+  "description": "Public changelog entry published from CI or the dashboard.",
+  "type": "object",
+  "required": [
+    "id",
+    "version",
+    "headline",
+    "publishedOn",
+    "notice",
+    "createdAt",
+    "updatedAt"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid",
+      "readOnly": true
+    },
+    "version": {
+      "type": "string",
+      "title": "Version",
+      "description": "Semantic version tag (for example v1.8.0).",
+      "minLength": 5,
+      "maxLength": 32,
+      "pattern": "^v?[0-9]+\\.[0-9]+\\.[0-9]+(-[0-9A-Za-z.-]+)?$",
+      "examples": ["v1.8.0"]
+    },
+    "headline": {
+      "type": "string",
+      "title": "Headline",
+      "description": "Short summary shown in changelog feeds and webhook payloads.",
+      "minLength": 4,
+      "maxLength": 140,
+      "examples": ["Signed release webhooks and cursor pagination"]
+    },
+    "channel": {
+      "type": "string",
+      "title": "Channel",
+      "description": "Distribution channel for this release.",
+      "oneOf": [
+        { "const": "stable", "title": "Stable" },
+        { "const": "beta", "title": "Beta" },
+        { "const": "canary", "title": "Canary" }
+      ],
+      "default": "stable"
+    },
+    "publishedOn": {
+      "type": "string",
+      "title": "Published On",
+      "description": "Calendar date the release went live.",
+      "format": "date",
+      "examples": ["2026-12-10"]
+    },
+    "impactScore": {
+      "type": "integer",
+      "title": "Impact Score",
+      "description": "Relative customer impact from 1 (minor patch) to 10 (major launch).",
+      "minimum": 1,
+      "maximum": 10,
+      "default": 5
+    },
+    "notice": {
+      "title": "Release Notice",
+      "description": "Structured release details tailored to the kind of change.",
+      "discriminator": {
+        "propertyName": "kind"
+      },
+      "oneOf": [
+        {
+          "title": "Feature",
+          "type": "object",
+          "required": ["kind", "summary"],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "feature",
+              "title": "Kind"
+            },
+            "summary": {
+              "type": "string",
+              "title": "Summary",
+              "minLength": 1,
+              "maxLength": 2000,
+              "examples": [
+                "Added HMAC-SHA256 webhook signatures with replay protection headers."
+              ]
+            },
+            "docsUrl": {
+              "type": "string",
+              "title": "Documentation URL",
+              "format": "uri",
+              "maxLength": 500,
+              "examples": ["https://docs.waymark.dev/webhooks/signatures"]
+            }
+          }
+        },
+        {
+          "title": "Improvement",
+          "type": "object",
+          "required": ["kind", "summary"],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "improvement",
+              "title": "Kind"
+            },
+            "summary": {
+              "type": "string",
+              "title": "Summary",
+              "minLength": 1,
+              "maxLength": 2000,
+              "examples": [
+                "Reduced p99 changelog query latency across multi-region read replicas."
+              ]
+            },
+            "latencyGainPct": {
+              "type": "number",
+              "title": "Latency Gain (%)",
+              "minimum": 0,
+              "maximum": 100,
+              "examples": [42.5]
+            }
+          }
+        },
+        {
+          "title": "Breaking Change",
+          "type": "object",
+          "required": ["kind", "summary", "affectedVersions", "migrationGuide"],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "breaking-change",
+              "title": "Kind"
+            },
+            "summary": {
+              "type": "string",
+              "title": "Summary",
+              "minLength": 1,
+              "maxLength": 2000,
+              "examples": [
+                "Removed legacy unsigned webhook delivery headers in favor of X-Waymark-Signature-256."
+              ]
+            },
+            "affectedVersions": {
+              "type": "string",
+              "title": "Affected Versions",
+              "minLength": 1,
+              "maxLength": 120,
+              "examples": ["< v2.0.0"]
+            },
+            "migrationGuide": {
+              "type": "string",
+              "title": "Migration Guide",
+              "minLength": 10,
+              "maxLength": 4000,
+              "examples": [
+                "Verify incoming webhook payloads against X-Waymark-Signature-256 using your endpoint signing secret before upgrading."
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "links": {
+      "type": "array",
+      "title": "Related Links",
+      "description": "Optional documentation, pull request, or migration links.",
+      "items": {
+        "type": "object",
+        "required": ["label", "url"],
+        "properties": {
+          "label": {
+            "type": "string",
+            "title": "Label",
+            "minLength": 1,
+            "maxLength": 80,
+            "examples": ["Release Notes"]
+          },
+          "url": {
+            "type": "string",
+            "title": "URL",
+            "format": "uri",
+            "minLength": 1,
+            "maxLength": 500,
+            "examples": ["https://docs.waymark.dev/changelog/v1-8-0"]
+          }
+        }
+      }
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time",
+      "readOnly": true
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time",
+      "readOnly": true
+    }
+  }
+}

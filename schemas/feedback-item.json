@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "FeedbackItem",
+  "description": "Customer feature request or bug report with B2B seat signals.",
+  "type": "object",
+  "required": ["id", "title", "category", "createdAt", "updatedAt"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid",
+      "readOnly": true
+    },
+    "title": {
+      "type": "string",
+      "title": "Title",
+      "description": "Concise summary of the request or issue.",
+      "minLength": 4,
+      "maxLength": 140,
+      "examples": ["Support Slack Block Kit formatting on breaking-change webhooks"]
+    },
+    "category": {
+      "type": "string",
+      "title": "Category",
+      "description": "Type of feedback submitted.",
+      "oneOf": [
+        { "const": "feature-request", "title": "Feature Request" },
+        { "const": "integration", "title": "Integration" },
+        { "const": "dx-ergonomics", "title": "DX & Ergonomics" },
+        { "const": "bug", "title": "Bug Report" }
+      ]
+    },
+    "urgency": {
+      "type": "string",
+      "title": "Urgency",
+      "description": "How critical this is to the customer's workflow.",
+      "oneOf": [
+        { "const": "nice-to-have", "title": "Nice to Have" },
+        { "const": "important", "title": "Important" },
+        { "const": "blocking", "title": "Blocking" }
+      ],
+      "default": "important"
+    },
+    "planTier": {
+      "type": "string",
+      "title": "Plan Tier",
+      "description": "Requesting account subscription tier.",
+      "oneOf": [
+        { "const": "free", "title": "Free" },
+        { "const": "pro", "title": "Pro" },
+        { "const": "team", "title": "Team" },
+        { "const": "enterprise", "title": "Enterprise" }
+      ],
+      "default": "free"
+    },
+    "teamSeats": {
+      "type": "integer",
+      "title": "Team Seats",
+      "description": "Active developer seats on the customer's account.",
+      "minimum": 1,
+      "maximum": 10000,
+      "default": 5
+    },
+    "status": {
+      "type": "string",
+      "title": "Triage Status",
+      "description": "Product team review decision.",
+      "oneOf": [
+        { "const": "open", "title": "Open" },
+        { "const": "under-review", "title": "Under Review" },
+        { "const": "planned", "title": "Planned" },
+        { "const": "declined", "title": "Declined" }
+      ],
+      "default": "open"
+    },
+    "details": {
+      "type": "string",
+      "title": "Details",
+      "description": "Use case context, reproduction notes, or workaround details.",
+      "maxLength": 3000,
+      "examples": [
+        "Our platform engineering team routes breaking-change notices directly into #eng-announcements and needs structured fields."
+      ]
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time",
+      "readOnly": true
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time",
+      "readOnly": true
+    }
+  }
+}

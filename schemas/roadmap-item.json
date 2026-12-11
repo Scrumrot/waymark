@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RoadmapItem",
+  "description": "Public product roadmap milestone.",
+  "type": "object",
+  "required": ["id", "title", "area", "createdAt", "updatedAt"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid",
+      "readOnly": true
+    },
+    "title": {
+      "type": "string",
+      "title": "Title",
+      "description": "Customer-facing milestone name.",
+      "minLength": 4,
+      "maxLength": 140,
+      "examples": ["Terraform provider for automated webhook provisioning"]
+    },
+    "stage": {
+      "type": "string",
+      "title": "Stage",
+      "description": "Current delivery phase on the roadmap.",
+      "oneOf": [
+        { "const": "planned", "title": "Planned" },
+        { "const": "in-progress", "title": "In Progress" },
+        { "const": "beta", "title": "Beta" },
+        { "const": "shipped", "title": "Shipped" }
+      ],
+      "default": "planned"
+    },
+    "area": {
+      "type": "string",
+      "title": "Product Area",
+      "description": "Primary surface area for this milestone.",
+      "oneOf": [
+        { "const": "api", "title": "API" },
+        { "const": "sdk", "title": "SDK" },
+        { "const": "dashboard", "title": "Dashboard" },
+        { "const": "webhooks", "title": "Webhooks" },
+        { "const": "security", "title": "Security" }
+      ]
+    },
+    "targetDate": {
+      "type": "string",
+      "title": "Target Date",
+      "description": "Estimated target ship date.",
+      "format": "date",
+      "examples": ["2027-02-15"]
+    },
+    "upvotes": {
+      "type": "integer",
+      "title": "Upvotes",
+      "description": "Customer demand count.",
+      "minimum": 0,
+      "default": 1
+    },
+    "tier": {
+      "type": "string",
+      "title": "Plan Availability",
+      "description": "Minimum subscription tier that includes this capability.",
+      "oneOf": [
+        { "const": "all-plans", "title": "All Plans" },
+        { "const": "pro", "title": "Pro" },
+        { "const": "enterprise", "title": "Enterprise" }
+      ],
+      "default": "all-plans"
+    },
+    "description": {
+      "type": "string",
+      "title": "Description",
+      "description": "Scope, customer problem, and delivery notes.",
+      "maxLength": 2000,
+      "examples": [
+        "Declarative HCL resources for managing Waymark release channels and webhook subscribers in GitOps pipelines."
+      ]
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time",
+      "readOnly": true
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time",
+      "readOnly": true
+    }
+  }
+}
