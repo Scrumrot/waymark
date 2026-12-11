@@ -21,22 +21,24 @@ export const feedbackItemExample: Readonly<{
   replace: z.input<typeof feedbackItemInputSchema>;
 }> = {
   create: {
-    title: "Support Slack Block Kit formatting on breaking-change webhooks",
-    category: "integration",
-    urgency: "blocking",
-    planTier: "enterprise",
-    teamSeats: 5,
-    status: "under-review",
-    details:
-      "Our platform engineering team routes breaking-change notices directly into #eng-announcements and needs structured fields.",
-  },
-  replace: {
+    repo: "Scrumrot/formationjs",
     title: "Support Slack Block Kit formatting on breaking-change webhooks",
     category: "dx-ergonomics",
     urgency: "nice-to-have",
     planTier: "free",
-    teamSeats: 9996,
+    teamSeats: 6,
     status: "planned",
+    details:
+      "Our platform engineering team routes breaking-change notices directly into #eng-announcements and needs structured fields.",
+  },
+  replace: {
+    repo: "Scrumrot/formationjs",
+    title: "Support Slack Block Kit formatting on breaking-change webhooks",
+    category: "bug",
+    urgency: "important",
+    planTier: "pro",
+    teamSeats: 9995,
+    status: "declined",
     details:
       "Our platform engineering team routes breaking-change notices directly into #eng-announcements and needs structured fields.",
   },

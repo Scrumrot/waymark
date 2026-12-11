@@ -304,6 +304,7 @@ const queryOf = (url: string): string => (url.includes("?") ? url.slice(url.inde
 /** The fields this list can be put in order of. */
 const SORTS: readonly RoadmapItemSort["by"][] = [
   "id",
+  "repo",
   "title",
   "stage",
   "area",
@@ -412,6 +413,7 @@ const FILTERS: ReadonlyMap<string, (raw: string) => Narrowing> = new Map<
   string,
   (raw: string) => Narrowing
 >([
+  ["repo", (raw) => ({ filter: { repo: raw } })],
   ["title", (raw) => ({ filter: { title: raw } })],
   ["stage", (raw) => ({ filter: { stage: raw } })],
   ["area", (raw) => ({ filter: { area: raw } })],

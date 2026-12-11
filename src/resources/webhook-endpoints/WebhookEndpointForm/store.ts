@@ -13,6 +13,7 @@ import { webhookEndpointInputSchema } from "./schema";
  * a required number at 0 instead would submit a value nobody entered.
  */
 export type WebhookEndpointValues = Readonly<{
+  repo: string | undefined;
   label: string;
   targetUrl: string;
   channelFilter: "all" | "stable-only" | "breaking-only" | undefined;
@@ -24,6 +25,7 @@ export type WebhookEndpointValues = Readonly<{
 export type WebhookEndpointData = z.output<typeof webhookEndpointInputSchema>;
 
 export const webhookEndpointInitialValues: WebhookEndpointValues = {
+  repo: "Scrumrot/formationjs",
   label: "",
   targetUrl: "",
   channelFilter: "stable-only",
@@ -38,6 +40,7 @@ export const webhookEndpointInitialValues: WebhookEndpointValues = {
  * no field for (an id, a timestamp the server writes); that is left behind.
  */
 export type WebhookEndpointStored = Readonly<{
+  repo?: string | null | undefined;
   label?: string | null | undefined;
   targetUrl?: string | null | undefined;
   channelFilter?: "all" | "stable-only" | "breaking-only" | null | undefined;
@@ -56,6 +59,7 @@ export type WebhookEndpointStored = Readonly<{
 export const webhookEndpointValuesFrom = (
   stored: WebhookEndpointStored,
 ): WebhookEndpointValues => ({
+  repo: stored.repo ?? undefined,
   label: stored.label ?? "",
   targetUrl: stored.targetUrl ?? "",
   channelFilter: stored.channelFilter ?? undefined,
@@ -67,7 +71,7 @@ export const webhookEndpointValuesFrom = (
 
 // One union per kind of control, so a typo'd path — or a number path handed to
 // a text control — fails to compile at the hook instead of rendering blank.
-export type WebhookEndpointTextPath = "label" | "targetUrl" | "notes";
+export type WebhookEndpointTextPath = "repo" | "label" | "targetUrl" | "notes";
 
 export type WebhookEndpointBooleanPath = "enabled";
 
@@ -86,6 +90,7 @@ type Dict<T> = Readonly<Record<string, T | undefined>>;
  * "*" stands for any row.
  */
 const emptyValues: Dict<null | undefined> = {
+  repo: undefined,
   notes: undefined,
 };
 
@@ -291,7 +296,14 @@ export type FormHandle = Readonly<{
 }>;
 
 /** Every path this form shows an error at. "*" stands for any row. */
-const SHOWN_AT: readonly string[] = ["label", "targetUrl", "channelFilter", "enabled", "notes"];
+const SHOWN_AT: readonly string[] = [
+  "repo",
+  "label",
+  "targetUrl",
+  "channelFilter",
+  "enabled",
+  "notes",
+];
 
 /**
  * What a submit was answered with, as this form shows it: one message for

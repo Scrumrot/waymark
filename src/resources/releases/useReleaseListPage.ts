@@ -66,6 +66,7 @@ const SAID: Readonly<Record<Refused, string>> = {
  * a record may hold and then the most.
  */
 const NARROWED = [
+  "repo",
   "version",
   "headline",
   "channel",
@@ -89,6 +90,7 @@ type Narrowed = (typeof NARROWED)[number];
 type Narrowing = Readonly<Record<Narrowed, string>>;
 
 const UNNARROWED: Narrowing = {
+  repo: "",
   version: "",
   headline: "",
   channel: "",
@@ -202,6 +204,7 @@ const instantOf = (day: string, end: "from" | "to"): string | undefined => {
  * all the same, it narrows nothing.
  */
 const READ: Readonly<Record<Narrowed, (held: string) => ReleaseFilter>> = {
+  repo: (held) => ({ repo: held }),
   version: (held) => ({ version: held }),
   headline: (held) => ({ headline: held }),
   channel: (held) => ({ channel: held }),
@@ -608,6 +611,10 @@ export const useReleaseListPage = ({ client, pageSize, may }: ReleaseListPageOpt
     problem: view.problem,
     /** One handle for each control over the list: what it holds, and what to call when that changes. */
     narrowing: {
+      repo: {
+        value: view.narrowing.repo,
+        setValue: (value: string): void => hold("repo", value),
+      },
       version: {
         value: view.narrowing.version,
         setValue: (value: string): void => hold("version", value),

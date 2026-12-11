@@ -27,19 +27,19 @@ const typed = <T>(value: unknown): T => value as T;
 const plain = (value: unknown): unknown => (value === undefined ? null : value);
 
 // Every statement reads the same columns, in the form a record holds them.
-const COLUMNS = `"id", "title", "category", "urgency", "plan_tier", "team_seats", "status", "details", to_char("created_at" at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') as "created_at", to_char("updated_at" at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') as "updated_at"`;
+const COLUMNS = `"id", "repo", "title", "category", "urgency", "plan_tier", "team_seats", "status", "details", to_char("created_at" at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') as "created_at", to_char("updated_at" at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') as "updated_at"`;
 
-const LIST = `select ${COLUMNS} from "feedback_items" where ($1::text is null or "title" = $1) and ($2::text is null or "category" = $2) and ($3::text is null or "urgency" = $3) and ($4::text is null or "plan_tier" = $4) and ($5::bigint is null or "team_seats" = $5) and ($6::text is null or "status" = $6) and ($7::text is null or "details" = $7) and ($8::bigint is null or "team_seats" >= $8::bigint) and ($9::bigint is null or "team_seats" <= $9::bigint) and ($10::timestamptz is null or date_trunc('milliseconds', "created_at") >= date_trunc('milliseconds', $10::timestamptz)) and ($11::timestamptz is null or date_trunc('milliseconds', "created_at") <= date_trunc('milliseconds', $11::timestamptz)) and ($12::timestamptz is null or date_trunc('milliseconds', "updated_at") >= date_trunc('milliseconds', $12::timestamptz)) and ($13::timestamptz is null or date_trunc('milliseconds', "updated_at") <= date_trunc('milliseconds', $13::timestamptz)) order by date_trunc('milliseconds', "created_at"), "id" limit $14 offset $15`;
-const COUNT = `select count(*) as "total" from "feedback_items" where ($1::text is null or "title" = $1) and ($2::text is null or "category" = $2) and ($3::text is null or "urgency" = $3) and ($4::text is null or "plan_tier" = $4) and ($5::bigint is null or "team_seats" = $5) and ($6::text is null or "status" = $6) and ($7::text is null or "details" = $7) and ($8::bigint is null or "team_seats" >= $8::bigint) and ($9::bigint is null or "team_seats" <= $9::bigint) and ($10::timestamptz is null or date_trunc('milliseconds', "created_at") >= date_trunc('milliseconds', $10::timestamptz)) and ($11::timestamptz is null or date_trunc('milliseconds', "created_at") <= date_trunc('milliseconds', $11::timestamptz)) and ($12::timestamptz is null or date_trunc('milliseconds', "updated_at") >= date_trunc('milliseconds', $12::timestamptz)) and ($13::timestamptz is null or date_trunc('milliseconds', "updated_at") <= date_trunc('milliseconds', $13::timestamptz))`;
+const LIST = `select ${COLUMNS} from "feedback_items" where ($1::text is null or "repo" = $1) and ($2::text is null or "title" = $2) and ($3::text is null or "category" = $3) and ($4::text is null or "urgency" = $4) and ($5::text is null or "plan_tier" = $5) and ($6::bigint is null or "team_seats" = $6) and ($7::text is null or "status" = $7) and ($8::text is null or "details" = $8) and ($9::bigint is null or "team_seats" >= $9::bigint) and ($10::bigint is null or "team_seats" <= $10::bigint) and ($11::timestamptz is null or date_trunc('milliseconds', "created_at") >= date_trunc('milliseconds', $11::timestamptz)) and ($12::timestamptz is null or date_trunc('milliseconds', "created_at") <= date_trunc('milliseconds', $12::timestamptz)) and ($13::timestamptz is null or date_trunc('milliseconds', "updated_at") >= date_trunc('milliseconds', $13::timestamptz)) and ($14::timestamptz is null or date_trunc('milliseconds', "updated_at") <= date_trunc('milliseconds', $14::timestamptz)) order by date_trunc('milliseconds', "created_at"), "id" limit $15 offset $16`;
+const COUNT = `select count(*) as "total" from "feedback_items" where ($1::text is null or "repo" = $1) and ($2::text is null or "title" = $2) and ($3::text is null or "category" = $3) and ($4::text is null or "urgency" = $4) and ($5::text is null or "plan_tier" = $5) and ($6::bigint is null or "team_seats" = $6) and ($7::text is null or "status" = $7) and ($8::text is null or "details" = $8) and ($9::bigint is null or "team_seats" >= $9::bigint) and ($10::bigint is null or "team_seats" <= $10::bigint) and ($11::timestamptz is null or date_trunc('milliseconds', "created_at") >= date_trunc('milliseconds', $11::timestamptz)) and ($12::timestamptz is null or date_trunc('milliseconds', "created_at") <= date_trunc('milliseconds', $12::timestamptz)) and ($13::timestamptz is null or date_trunc('milliseconds', "updated_at") >= date_trunc('milliseconds', $13::timestamptz)) and ($14::timestamptz is null or date_trunc('milliseconds', "updated_at") <= date_trunc('milliseconds', $14::timestamptz))`;
 
 // The list in an order that was asked for: the statement above, but for what
 // follows `order by`. Joined and not interpolated, so that nothing in an order
 // is read as part of this module's code.
 const sorted = (order: string): string =>
   [
-    `select ${COLUMNS} from "feedback_items" where ($1::text is null or "title" = $1) and ($2::text is null or "category" = $2) and ($3::text is null or "urgency" = $3) and ($4::text is null or "plan_tier" = $4) and ($5::bigint is null or "team_seats" = $5) and ($6::text is null or "status" = $6) and ($7::text is null or "details" = $7) and ($8::bigint is null or "team_seats" >= $8::bigint) and ($9::bigint is null or "team_seats" <= $9::bigint) and ($10::timestamptz is null or date_trunc('milliseconds', "created_at") >= date_trunc('milliseconds', $10::timestamptz)) and ($11::timestamptz is null or date_trunc('milliseconds', "created_at") <= date_trunc('milliseconds', $11::timestamptz)) and ($12::timestamptz is null or date_trunc('milliseconds', "updated_at") >= date_trunc('milliseconds', $12::timestamptz)) and ($13::timestamptz is null or date_trunc('milliseconds', "updated_at") <= date_trunc('milliseconds', $13::timestamptz)) order by`,
+    `select ${COLUMNS} from "feedback_items" where ($1::text is null or "repo" = $1) and ($2::text is null or "title" = $2) and ($3::text is null or "category" = $3) and ($4::text is null or "urgency" = $4) and ($5::text is null or "plan_tier" = $5) and ($6::bigint is null or "team_seats" = $6) and ($7::text is null or "status" = $7) and ($8::text is null or "details" = $8) and ($9::bigint is null or "team_seats" >= $9::bigint) and ($10::bigint is null or "team_seats" <= $10::bigint) and ($11::timestamptz is null or date_trunc('milliseconds', "created_at") >= date_trunc('milliseconds', $11::timestamptz)) and ($12::timestamptz is null or date_trunc('milliseconds', "created_at") <= date_trunc('milliseconds', $12::timestamptz)) and ($13::timestamptz is null or date_trunc('milliseconds', "updated_at") >= date_trunc('milliseconds', $13::timestamptz)) and ($14::timestamptz is null or date_trunc('milliseconds', "updated_at") <= date_trunc('milliseconds', $14::timestamptz)) order by`,
     order,
-    `limit $14 offset $15`,
+    `limit $15 offset $16`,
   ].join(" ");
 
 // Each order it can be asked for, smallest first and then largest first: see the
@@ -50,6 +50,10 @@ const SORTED: Readonly<
   Record<FeedbackItemSort["by"], readonly [ascending: string, descending: string]>
 > = {
   id: [sorted(`"id"`), sorted(`"id" desc`)],
+  repo: [
+    sorted(`"repo" collate "C" nulls last, "id"`),
+    sorted(`"repo" collate "C" desc nulls last, "id"`),
+  ],
   title: [sorted(`"title" collate "C", "id"`), sorted(`"title" collate "C" desc, "id"`)],
   category: [sorted(`"category" collate "C", "id"`), sorted(`"category" collate "C" desc, "id"`)],
   urgency: [
@@ -82,17 +86,17 @@ const SORTED: Readonly<
   ],
 };
 
-const CREATE = `insert into "feedback_items" ("title", "category", "urgency", "plan_tier", "team_seats", "status", "details")
-values ($1, $2, $3, $4, $5, $6, $7)
+const CREATE = `insert into "feedback_items" ("repo", "title", "category", "urgency", "plan_tier", "team_seats", "status", "details")
+values ($1, $2, $3, $4, $5, $6, $7, $8)
 returning ${COLUMNS}`;
 const UPDATE = `update "feedback_items"
-set "title" = $2, "category" = $3, "urgency" = $4, "plan_tier" = $5, "team_seats" = $6, "status" = $7, "details" = $8, "updated_at" = now()
+set "repo" = $2, "title" = $3, "category" = $4, "urgency" = $5, "plan_tier" = $6, "team_seats" = $7, "status" = $8, "details" = $9, "updated_at" = now()
 where "id" = $1
 returning ${COLUMNS}`;
 const HELD = `select ${COLUMNS}, xmin::text as "xmin" from "feedback_items" where "id" = $1`;
 const REVISE = `update "feedback_items"
-set "title" = $2, "category" = $3, "urgency" = $4, "plan_tier" = $5, "team_seats" = $6, "status" = $7, "details" = $8, "updated_at" = now()
-where "id" = $1 and xmin::text = $9
+set "repo" = $2, "title" = $3, "category" = $4, "urgency" = $5, "plan_tier" = $6, "team_seats" = $7, "status" = $8, "details" = $9, "updated_at" = now()
+where "id" = $1 and xmin::text = $10
 returning ${COLUMNS}`;
 const REMOVE = `delete from "feedback_items" where "id" = $1 returning "id"`;
 const READ = `select ${COLUMNS} from "feedback_items" where "id" = $1`;
@@ -102,6 +106,7 @@ const REVISE_ATTEMPTS = 5;
 
 const toRecord = (row: Row): FeedbackItem => ({
   id: typed<FeedbackItem["id"]>(row["id"]),
+  ...(row["repo"] === null ? {} : { repo: typed<NonNullable<FeedbackItem["repo"]>>(row["repo"]) }),
   title: typed<FeedbackItem["title"]>(row["title"]),
   category: typed<FeedbackItem["category"]>(row["category"]),
   ...(row["urgency"] === null
@@ -138,6 +143,7 @@ export const createPostgresFeedbackItemRepository = (client: SqlClient): Feedbac
       // One value for each filter and each end of a range, and null where the list is not narrowed by it:
       // the statement is the same text whatever was asked.
       const narrowed = [
+        filter.repo ?? null,
         filter.title ?? null,
         filter.category ?? null,
         filter.urgency ?? null,
@@ -170,6 +176,7 @@ export const createPostgresFeedbackItemRepository = (client: SqlClient): Feedbac
     },
     create: async (input) => {
       const [row] = await rows(CREATE, [
+        plain(input.repo),
         input.title,
         input.category,
         plain(input.urgency),
@@ -184,6 +191,7 @@ export const createPostgresFeedbackItemRepository = (client: SqlClient): Feedbac
     update: async (id, input) => {
       const [row] = await rows(UPDATE, [
         id,
+        plain(input.repo),
         input.title,
         input.category,
         plain(input.urgency),
@@ -210,6 +218,7 @@ export const createPostgresFeedbackItemRepository = (client: SqlClient): Feedbac
         // version that was read, and finds no row when another write came between.
         const [row] = await rows(REVISE, [
           id,
+          plain(input.repo),
           input.title,
           input.category,
           plain(input.urgency),

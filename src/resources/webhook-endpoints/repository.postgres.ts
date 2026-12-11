@@ -27,19 +27,19 @@ const typed = <T>(value: unknown): T => value as T;
 const plain = (value: unknown): unknown => (value === undefined ? null : value);
 
 // Every statement reads the same columns, in the form a record holds them.
-const COLUMNS = `"id", "label", "target_url", "channel_filter", "enabled", "notes", to_char("created_at" at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') as "created_at", to_char("updated_at" at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') as "updated_at"`;
+const COLUMNS = `"id", "repo", "label", "target_url", "channel_filter", "enabled", "notes", to_char("created_at" at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') as "created_at", to_char("updated_at" at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') as "updated_at"`;
 
-const LIST = `select ${COLUMNS} from "webhook_endpoints" where ($1::text is null or "label" = $1) and ($2::text is null or "target_url" = $2) and ($3::text is null or "channel_filter" = $3) and ($4::boolean is null or "enabled" = $4) and ($5::text is null or "notes" = $5) and ($6::timestamptz is null or date_trunc('milliseconds', "created_at") >= date_trunc('milliseconds', $6::timestamptz)) and ($7::timestamptz is null or date_trunc('milliseconds', "created_at") <= date_trunc('milliseconds', $7::timestamptz)) and ($8::timestamptz is null or date_trunc('milliseconds', "updated_at") >= date_trunc('milliseconds', $8::timestamptz)) and ($9::timestamptz is null or date_trunc('milliseconds', "updated_at") <= date_trunc('milliseconds', $9::timestamptz)) order by date_trunc('milliseconds', "created_at"), "id" limit $10 offset $11`;
-const COUNT = `select count(*) as "total" from "webhook_endpoints" where ($1::text is null or "label" = $1) and ($2::text is null or "target_url" = $2) and ($3::text is null or "channel_filter" = $3) and ($4::boolean is null or "enabled" = $4) and ($5::text is null or "notes" = $5) and ($6::timestamptz is null or date_trunc('milliseconds', "created_at") >= date_trunc('milliseconds', $6::timestamptz)) and ($7::timestamptz is null or date_trunc('milliseconds', "created_at") <= date_trunc('milliseconds', $7::timestamptz)) and ($8::timestamptz is null or date_trunc('milliseconds', "updated_at") >= date_trunc('milliseconds', $8::timestamptz)) and ($9::timestamptz is null or date_trunc('milliseconds', "updated_at") <= date_trunc('milliseconds', $9::timestamptz))`;
+const LIST = `select ${COLUMNS} from "webhook_endpoints" where ($1::text is null or "repo" = $1) and ($2::text is null or "label" = $2) and ($3::text is null or "target_url" = $3) and ($4::text is null or "channel_filter" = $4) and ($5::boolean is null or "enabled" = $5) and ($6::text is null or "notes" = $6) and ($7::timestamptz is null or date_trunc('milliseconds', "created_at") >= date_trunc('milliseconds', $7::timestamptz)) and ($8::timestamptz is null or date_trunc('milliseconds', "created_at") <= date_trunc('milliseconds', $8::timestamptz)) and ($9::timestamptz is null or date_trunc('milliseconds', "updated_at") >= date_trunc('milliseconds', $9::timestamptz)) and ($10::timestamptz is null or date_trunc('milliseconds', "updated_at") <= date_trunc('milliseconds', $10::timestamptz)) order by date_trunc('milliseconds', "created_at"), "id" limit $11 offset $12`;
+const COUNT = `select count(*) as "total" from "webhook_endpoints" where ($1::text is null or "repo" = $1) and ($2::text is null or "label" = $2) and ($3::text is null or "target_url" = $3) and ($4::text is null or "channel_filter" = $4) and ($5::boolean is null or "enabled" = $5) and ($6::text is null or "notes" = $6) and ($7::timestamptz is null or date_trunc('milliseconds', "created_at") >= date_trunc('milliseconds', $7::timestamptz)) and ($8::timestamptz is null or date_trunc('milliseconds', "created_at") <= date_trunc('milliseconds', $8::timestamptz)) and ($9::timestamptz is null or date_trunc('milliseconds', "updated_at") >= date_trunc('milliseconds', $9::timestamptz)) and ($10::timestamptz is null or date_trunc('milliseconds', "updated_at") <= date_trunc('milliseconds', $10::timestamptz))`;
 
 // The list in an order that was asked for: the statement above, but for what
 // follows `order by`. Joined and not interpolated, so that nothing in an order
 // is read as part of this module's code.
 const sorted = (order: string): string =>
   [
-    `select ${COLUMNS} from "webhook_endpoints" where ($1::text is null or "label" = $1) and ($2::text is null or "target_url" = $2) and ($3::text is null or "channel_filter" = $3) and ($4::boolean is null or "enabled" = $4) and ($5::text is null or "notes" = $5) and ($6::timestamptz is null or date_trunc('milliseconds', "created_at") >= date_trunc('milliseconds', $6::timestamptz)) and ($7::timestamptz is null or date_trunc('milliseconds', "created_at") <= date_trunc('milliseconds', $7::timestamptz)) and ($8::timestamptz is null or date_trunc('milliseconds', "updated_at") >= date_trunc('milliseconds', $8::timestamptz)) and ($9::timestamptz is null or date_trunc('milliseconds', "updated_at") <= date_trunc('milliseconds', $9::timestamptz)) order by`,
+    `select ${COLUMNS} from "webhook_endpoints" where ($1::text is null or "repo" = $1) and ($2::text is null or "label" = $2) and ($3::text is null or "target_url" = $3) and ($4::text is null or "channel_filter" = $4) and ($5::boolean is null or "enabled" = $5) and ($6::text is null or "notes" = $6) and ($7::timestamptz is null or date_trunc('milliseconds', "created_at") >= date_trunc('milliseconds', $7::timestamptz)) and ($8::timestamptz is null or date_trunc('milliseconds', "created_at") <= date_trunc('milliseconds', $8::timestamptz)) and ($9::timestamptz is null or date_trunc('milliseconds', "updated_at") >= date_trunc('milliseconds', $9::timestamptz)) and ($10::timestamptz is null or date_trunc('milliseconds', "updated_at") <= date_trunc('milliseconds', $10::timestamptz)) order by`,
     order,
-    `limit $10 offset $11`,
+    `limit $11 offset $12`,
   ].join(" ");
 
 // Each order it can be asked for, smallest first and then largest first: see the
@@ -50,6 +50,10 @@ const SORTED: Readonly<
   Record<WebhookEndpointSort["by"], readonly [ascending: string, descending: string]>
 > = {
   id: [sorted(`"id"`), sorted(`"id" desc`)],
+  repo: [
+    sorted(`"repo" collate "C" nulls last, "id"`),
+    sorted(`"repo" collate "C" desc nulls last, "id"`),
+  ],
   label: [sorted(`"label" collate "C", "id"`), sorted(`"label" collate "C" desc, "id"`)],
   targetUrl: [
     sorted(`"target_url" collate "C", "id"`),
@@ -74,17 +78,17 @@ const SORTED: Readonly<
   ],
 };
 
-const CREATE = `insert into "webhook_endpoints" ("label", "target_url", "channel_filter", "enabled", "notes")
-values ($1, $2, $3, $4, $5)
+const CREATE = `insert into "webhook_endpoints" ("repo", "label", "target_url", "channel_filter", "enabled", "notes")
+values ($1, $2, $3, $4, $5, $6)
 returning ${COLUMNS}`;
 const UPDATE = `update "webhook_endpoints"
-set "label" = $2, "target_url" = $3, "channel_filter" = $4, "enabled" = $5, "notes" = $6, "updated_at" = now()
+set "repo" = $2, "label" = $3, "target_url" = $4, "channel_filter" = $5, "enabled" = $6, "notes" = $7, "updated_at" = now()
 where "id" = $1
 returning ${COLUMNS}`;
 const HELD = `select ${COLUMNS}, xmin::text as "xmin" from "webhook_endpoints" where "id" = $1`;
 const REVISE = `update "webhook_endpoints"
-set "label" = $2, "target_url" = $3, "channel_filter" = $4, "enabled" = $5, "notes" = $6, "updated_at" = now()
-where "id" = $1 and xmin::text = $7
+set "repo" = $2, "label" = $3, "target_url" = $4, "channel_filter" = $5, "enabled" = $6, "notes" = $7, "updated_at" = now()
+where "id" = $1 and xmin::text = $8
 returning ${COLUMNS}`;
 const REMOVE = `delete from "webhook_endpoints" where "id" = $1 returning "id"`;
 const READ = `select ${COLUMNS} from "webhook_endpoints" where "id" = $1`;
@@ -94,6 +98,9 @@ const REVISE_ATTEMPTS = 5;
 
 const toRecord = (row: Row): WebhookEndpoint => ({
   id: typed<WebhookEndpoint["id"]>(row["id"]),
+  ...(row["repo"] === null
+    ? {}
+    : { repo: typed<NonNullable<WebhookEndpoint["repo"]>>(row["repo"]) }),
   label: typed<WebhookEndpoint["label"]>(row["label"]),
   targetUrl: typed<WebhookEndpoint["targetUrl"]>(row["target_url"]),
   ...(row["channel_filter"] === null
@@ -128,6 +135,7 @@ export const createPostgresWebhookEndpointRepository = (
       // One value for each filter and each end of a range, and null where the list is not narrowed by it:
       // the statement is the same text whatever was asked.
       const narrowed = [
+        filter.repo ?? null,
         filter.label ?? null,
         filter.targetUrl ?? null,
         filter.channelFilter ?? null,
@@ -156,6 +164,7 @@ export const createPostgresWebhookEndpointRepository = (
     },
     create: async (input) => {
       const [row] = await rows(CREATE, [
+        plain(input.repo),
         input.label,
         input.targetUrl,
         plain(input.channelFilter),
@@ -168,6 +177,7 @@ export const createPostgresWebhookEndpointRepository = (
     update: async (id, input) => {
       const [row] = await rows(UPDATE, [
         id,
+        plain(input.repo),
         input.label,
         input.targetUrl,
         plain(input.channelFilter),
@@ -192,6 +202,7 @@ export const createPostgresWebhookEndpointRepository = (
         // version that was read, and finds no row when another write came between.
         const [row] = await rows(REVISE, [
           id,
+          plain(input.repo),
           input.label,
           input.targetUrl,
           plain(input.channelFilter),

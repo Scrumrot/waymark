@@ -118,6 +118,11 @@ export const ReleaseForm = ({ onSubmit, submitLabel = "Submit", onCancel }: Rele
     <Box component="form" noValidate onSubmit={form.handleSubmit(onSubmit)}>
       <Stack spacing={2}>
         <TextControl
+          path="repo"
+          label="Repository"
+          description="GitHub owner/repo or product slug this release is for (for example Scrumrot/formationjs)."
+        />
+        <TextControl
           path="version"
           label="Version"
           description="Semantic version tag (for example v1.8.0)."

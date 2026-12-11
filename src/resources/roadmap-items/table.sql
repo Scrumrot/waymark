@@ -2,6 +2,9 @@
 -- One row per roadmap item. Public product roadmap milestone.
 create table "roadmap_items" (
   "id" uuid primary key default gen_random_uuid(),
+  "repo" text default 'Scrumrot/formationjs'
+    constraint "roadmap_items_repo_min_length" check (char_length("repo") >= 2)
+    constraint "roadmap_items_repo_max_length" check (char_length("repo") <= 100),
   "title" text not null
     constraint "roadmap_items_title_min_length" check (char_length("title") >= 4)
     constraint "roadmap_items_title_max_length" check (char_length("title") <= 140),

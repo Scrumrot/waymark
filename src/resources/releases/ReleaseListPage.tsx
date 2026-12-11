@@ -67,6 +67,13 @@ export const ReleaseListPage = ({
       >
         <TextField
           size="small"
+          label="Repository"
+          value={page.narrowing.repo.value}
+          onChange={(event) => page.narrowing.repo.setValue(event.target.value)}
+          sx={{ minWidth: "12rem" }}
+        />
+        <TextField
+          size="small"
           label="Version"
           value={page.narrowing.version.value}
           onChange={(event) => page.narrowing.version.setValue(event.target.value)}

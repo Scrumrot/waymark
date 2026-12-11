@@ -21,17 +21,19 @@ export const webhookEndpointExample: Readonly<{
   replace: z.input<typeof webhookEndpointInputSchema>;
 }> = {
   create: {
-    label: "Production Release Bot",
-    targetUrl: "https://hooks.acme.dev/waymark/releases",
-    channelFilter: "breaking-only",
-    enabled: false,
-    notes: "Owned by #platform-release-ops; rotated quarterly.",
-  },
-  replace: {
+    repo: "Scrumrot/formationjs",
     label: "Production Release Bot",
     targetUrl: "https://hooks.acme.dev/waymark/releases",
     channelFilter: "all",
     enabled: true,
+    notes: "Owned by #platform-release-ops; rotated quarterly.",
+  },
+  replace: {
+    repo: "Scrumrot/formationjs",
+    label: "Production Release Bot",
+    targetUrl: "https://hooks.acme.dev/waymark/releases",
+    channelFilter: "stable-only",
+    enabled: false,
     notes: "Owned by #platform-release-ops; rotated quarterly.",
   },
 };

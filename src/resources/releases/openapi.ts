@@ -171,6 +171,8 @@ export const releaseOpenApi = (mount = "/releases") => {
                 enum: [
                   "id",
                   "-id",
+                  "repo",
+                  "-repo",
                   "version",
                   "-version",
                   "headline",
@@ -187,6 +189,12 @@ export const releaseOpenApi = (mount = "/releases") => {
                   "-updatedAt",
                 ],
               },
+            },
+            {
+              name: "repo",
+              in: "query",
+              description: "Only the releases that hold exactly this value.",
+              schema: { type: "string" },
             },
             {
               name: "version",

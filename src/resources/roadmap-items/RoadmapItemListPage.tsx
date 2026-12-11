@@ -67,6 +67,13 @@ export const RoadmapItemListPage = ({
       >
         <TextField
           size="small"
+          label="Repository"
+          value={page.narrowing.repo.value}
+          onChange={(event) => page.narrowing.repo.setValue(event.target.value)}
+          sx={{ minWidth: "12rem" }}
+        />
+        <TextField
+          size="small"
           label="Title"
           value={page.narrowing.title.value}
           onChange={(event) => page.narrowing.title.setValue(event.target.value)}

@@ -10,6 +10,15 @@
       "format": "uuid",
       "readOnly": true
     },
+    "repo": {
+      "type": "string",
+      "title": "Repository",
+      "description": "GitHub owner/repo or product slug this milestone is for (for example Scrumrot/formationjs).",
+      "minLength": 2,
+      "maxLength": 100,
+      "default": "Scrumrot/formationjs",
+      "examples": ["Scrumrot/formationjs"]
+    },
     "title": {
       "type": "string",
       "title": "Title",

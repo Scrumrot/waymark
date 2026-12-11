@@ -28,6 +28,8 @@ export const FeedbackItemDetails = ({ record }: FeedbackItemDetailsProps) => {
       >
         <dt>Id</dt>
         <dd>{record.id}</dd>
+        <dt>Repository</dt>
+        <dd>{record.repo ?? "Not set"}</dd>
         <dt>Title</dt>
         <dd>{record.title}</dd>
         <dt>Category</dt>

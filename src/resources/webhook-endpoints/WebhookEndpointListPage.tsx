@@ -70,6 +70,13 @@ export const WebhookEndpointListPage = ({
       >
         <TextField
           size="small"
+          label="Repository"
+          value={page.narrowing.repo.value}
+          onChange={(event) => page.narrowing.repo.setValue(event.target.value)}
+          sx={{ minWidth: "12rem" }}
+        />
+        <TextField
+          size="small"
           label="Subscriber Label"
           value={page.narrowing.label.value}
           onChange={(event) => page.narrowing.label.setValue(event.target.value)}

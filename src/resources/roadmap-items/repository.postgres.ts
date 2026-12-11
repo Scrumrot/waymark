@@ -27,19 +27,19 @@ const typed = <T>(value: unknown): T => value as T;
 const plain = (value: unknown): unknown => (value === undefined ? null : value);
 
 // Every statement reads the same columns, in the form a record holds them.
-const COLUMNS = `"id", "title", "stage", "area", to_char("target_date", 'YYYY-MM-DD') as "target_date", "upvotes", "tier", "description", to_char("created_at" at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') as "created_at", to_char("updated_at" at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') as "updated_at"`;
+const COLUMNS = `"id", "repo", "title", "stage", "area", to_char("target_date", 'YYYY-MM-DD') as "target_date", "upvotes", "tier", "description", to_char("created_at" at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') as "created_at", to_char("updated_at" at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') as "updated_at"`;
 
-const LIST = `select ${COLUMNS} from "roadmap_items" where ($1::text is null or "title" = $1) and ($2::text is null or "stage" = $2) and ($3::text is null or "area" = $3) and ($4::bigint is null or "upvotes" = $4) and ($5::text is null or "tier" = $5) and ($6::text is null or "description" = $6) and ($7::date is null or "target_date" >= $7::date) and ($8::date is null or "target_date" <= $8::date) and ($9::bigint is null or "upvotes" >= $9::bigint) and ($10::bigint is null or "upvotes" <= $10::bigint) and ($11::timestamptz is null or date_trunc('milliseconds', "created_at") >= date_trunc('milliseconds', $11::timestamptz)) and ($12::timestamptz is null or date_trunc('milliseconds', "created_at") <= date_trunc('milliseconds', $12::timestamptz)) and ($13::timestamptz is null or date_trunc('milliseconds', "updated_at") >= date_trunc('milliseconds', $13::timestamptz)) and ($14::timestamptz is null or date_trunc('milliseconds', "updated_at") <= date_trunc('milliseconds', $14::timestamptz)) order by date_trunc('milliseconds', "created_at"), "id" limit $15 offset $16`;
-const COUNT = `select count(*) as "total" from "roadmap_items" where ($1::text is null or "title" = $1) and ($2::text is null or "stage" = $2) and ($3::text is null or "area" = $3) and ($4::bigint is null or "upvotes" = $4) and ($5::text is null or "tier" = $5) and ($6::text is null or "description" = $6) and ($7::date is null or "target_date" >= $7::date) and ($8::date is null or "target_date" <= $8::date) and ($9::bigint is null or "upvotes" >= $9::bigint) and ($10::bigint is null or "upvotes" <= $10::bigint) and ($11::timestamptz is null or date_trunc('milliseconds', "created_at") >= date_trunc('milliseconds', $11::timestamptz)) and ($12::timestamptz is null or date_trunc('milliseconds', "created_at") <= date_trunc('milliseconds', $12::timestamptz)) and ($13::timestamptz is null or date_trunc('milliseconds', "updated_at") >= date_trunc('milliseconds', $13::timestamptz)) and ($14::timestamptz is null or date_trunc('milliseconds', "updated_at") <= date_trunc('milliseconds', $14::timestamptz))`;
+const LIST = `select ${COLUMNS} from "roadmap_items" where ($1::text is null or "repo" = $1) and ($2::text is null or "title" = $2) and ($3::text is null or "stage" = $3) and ($4::text is null or "area" = $4) and ($5::bigint is null or "upvotes" = $5) and ($6::text is null or "tier" = $6) and ($7::text is null or "description" = $7) and ($8::date is null or "target_date" >= $8::date) and ($9::date is null or "target_date" <= $9::date) and ($10::bigint is null or "upvotes" >= $10::bigint) and ($11::bigint is null or "upvotes" <= $11::bigint) and ($12::timestamptz is null or date_trunc('milliseconds', "created_at") >= date_trunc('milliseconds', $12::timestamptz)) and ($13::timestamptz is null or date_trunc('milliseconds', "created_at") <= date_trunc('milliseconds', $13::timestamptz)) and ($14::timestamptz is null or date_trunc('milliseconds', "updated_at") >= date_trunc('milliseconds', $14::timestamptz)) and ($15::timestamptz is null or date_trunc('milliseconds', "updated_at") <= date_trunc('milliseconds', $15::timestamptz)) order by date_trunc('milliseconds', "created_at"), "id" limit $16 offset $17`;
+const COUNT = `select count(*) as "total" from "roadmap_items" where ($1::text is null or "repo" = $1) and ($2::text is null or "title" = $2) and ($3::text is null or "stage" = $3) and ($4::text is null or "area" = $4) and ($5::bigint is null or "upvotes" = $5) and ($6::text is null or "tier" = $6) and ($7::text is null or "description" = $7) and ($8::date is null or "target_date" >= $8::date) and ($9::date is null or "target_date" <= $9::date) and ($10::bigint is null or "upvotes" >= $10::bigint) and ($11::bigint is null or "upvotes" <= $11::bigint) and ($12::timestamptz is null or date_trunc('milliseconds', "created_at") >= date_trunc('milliseconds', $12::timestamptz)) and ($13::timestamptz is null or date_trunc('milliseconds', "created_at") <= date_trunc('milliseconds', $13::timestamptz)) and ($14::timestamptz is null or date_trunc('milliseconds', "updated_at") >= date_trunc('milliseconds', $14::timestamptz)) and ($15::timestamptz is null or date_trunc('milliseconds', "updated_at") <= date_trunc('milliseconds', $15::timestamptz))`;
 
 // The list in an order that was asked for: the statement above, but for what
 // follows `order by`. Joined and not interpolated, so that nothing in an order
 // is read as part of this module's code.
 const sorted = (order: string): string =>
   [
-    `select ${COLUMNS} from "roadmap_items" where ($1::text is null or "title" = $1) and ($2::text is null or "stage" = $2) and ($3::text is null or "area" = $3) and ($4::bigint is null or "upvotes" = $4) and ($5::text is null or "tier" = $5) and ($6::text is null or "description" = $6) and ($7::date is null or "target_date" >= $7::date) and ($8::date is null or "target_date" <= $8::date) and ($9::bigint is null or "upvotes" >= $9::bigint) and ($10::bigint is null or "upvotes" <= $10::bigint) and ($11::timestamptz is null or date_trunc('milliseconds', "created_at") >= date_trunc('milliseconds', $11::timestamptz)) and ($12::timestamptz is null or date_trunc('milliseconds', "created_at") <= date_trunc('milliseconds', $12::timestamptz)) and ($13::timestamptz is null or date_trunc('milliseconds', "updated_at") >= date_trunc('milliseconds', $13::timestamptz)) and ($14::timestamptz is null or date_trunc('milliseconds', "updated_at") <= date_trunc('milliseconds', $14::timestamptz)) order by`,
+    `select ${COLUMNS} from "roadmap_items" where ($1::text is null or "repo" = $1) and ($2::text is null or "title" = $2) and ($3::text is null or "stage" = $3) and ($4::text is null or "area" = $4) and ($5::bigint is null or "upvotes" = $5) and ($6::text is null or "tier" = $6) and ($7::text is null or "description" = $7) and ($8::date is null or "target_date" >= $8::date) and ($9::date is null or "target_date" <= $9::date) and ($10::bigint is null or "upvotes" >= $10::bigint) and ($11::bigint is null or "upvotes" <= $11::bigint) and ($12::timestamptz is null or date_trunc('milliseconds', "created_at") >= date_trunc('milliseconds', $12::timestamptz)) and ($13::timestamptz is null or date_trunc('milliseconds', "created_at") <= date_trunc('milliseconds', $13::timestamptz)) and ($14::timestamptz is null or date_trunc('milliseconds', "updated_at") >= date_trunc('milliseconds', $14::timestamptz)) and ($15::timestamptz is null or date_trunc('milliseconds', "updated_at") <= date_trunc('milliseconds', $15::timestamptz)) order by`,
     order,
-    `limit $15 offset $16`,
+    `limit $16 offset $17`,
   ].join(" ");
 
 // Each order it can be asked for, smallest first and then largest first: see the
@@ -50,6 +50,10 @@ const SORTED: Readonly<
   Record<RoadmapItemSort["by"], readonly [ascending: string, descending: string]>
 > = {
   id: [sorted(`"id"`), sorted(`"id" desc`)],
+  repo: [
+    sorted(`"repo" collate "C" nulls last, "id"`),
+    sorted(`"repo" collate "C" desc nulls last, "id"`),
+  ],
   title: [sorted(`"title" collate "C", "id"`), sorted(`"title" collate "C" desc, "id"`)],
   stage: [
     sorted(`"stage" collate "C" nulls last, "id"`),
@@ -79,17 +83,17 @@ const SORTED: Readonly<
   ],
 };
 
-const CREATE = `insert into "roadmap_items" ("title", "stage", "area", "target_date", "upvotes", "tier", "description")
-values ($1, $2, $3, $4, $5, $6, $7)
+const CREATE = `insert into "roadmap_items" ("repo", "title", "stage", "area", "target_date", "upvotes", "tier", "description")
+values ($1, $2, $3, $4, $5, $6, $7, $8)
 returning ${COLUMNS}`;
 const UPDATE = `update "roadmap_items"
-set "title" = $2, "stage" = $3, "area" = $4, "target_date" = $5, "upvotes" = $6, "tier" = $7, "description" = $8, "updated_at" = now()
+set "repo" = $2, "title" = $3, "stage" = $4, "area" = $5, "target_date" = $6, "upvotes" = $7, "tier" = $8, "description" = $9, "updated_at" = now()
 where "id" = $1
 returning ${COLUMNS}`;
 const HELD = `select ${COLUMNS}, xmin::text as "xmin" from "roadmap_items" where "id" = $1`;
 const REVISE = `update "roadmap_items"
-set "title" = $2, "stage" = $3, "area" = $4, "target_date" = $5, "upvotes" = $6, "tier" = $7, "description" = $8, "updated_at" = now()
-where "id" = $1 and xmin::text = $9
+set "repo" = $2, "title" = $3, "stage" = $4, "area" = $5, "target_date" = $6, "upvotes" = $7, "tier" = $8, "description" = $9, "updated_at" = now()
+where "id" = $1 and xmin::text = $10
 returning ${COLUMNS}`;
 const REMOVE = `delete from "roadmap_items" where "id" = $1 returning "id"`;
 const READ = `select ${COLUMNS} from "roadmap_items" where "id" = $1`;
@@ -99,6 +103,7 @@ const REVISE_ATTEMPTS = 5;
 
 const toRecord = (row: Row): RoadmapItem => ({
   id: typed<RoadmapItem["id"]>(row["id"]),
+  ...(row["repo"] === null ? {} : { repo: typed<NonNullable<RoadmapItem["repo"]>>(row["repo"]) }),
   title: typed<RoadmapItem["title"]>(row["title"]),
   ...(row["stage"] === null
     ? {}
@@ -133,6 +138,7 @@ export const createPostgresRoadmapItemRepository = (client: SqlClient): RoadmapI
       // One value for each filter and each end of a range, and null where the list is not narrowed by it:
       // the statement is the same text whatever was asked.
       const narrowed = [
+        filter.repo ?? null,
         filter.title ?? null,
         filter.stage ?? null,
         filter.area ?? null,
@@ -166,6 +172,7 @@ export const createPostgresRoadmapItemRepository = (client: SqlClient): RoadmapI
     },
     create: async (input) => {
       const [row] = await rows(CREATE, [
+        plain(input.repo),
         input.title,
         plain(input.stage),
         input.area,
@@ -180,6 +187,7 @@ export const createPostgresRoadmapItemRepository = (client: SqlClient): RoadmapI
     update: async (id, input) => {
       const [row] = await rows(UPDATE, [
         id,
+        plain(input.repo),
         input.title,
         plain(input.stage),
         input.area,
@@ -206,6 +214,7 @@ export const createPostgresRoadmapItemRepository = (client: SqlClient): RoadmapI
         // version that was read, and finds no row when another write came between.
         const [row] = await rows(REVISE, [
           id,
+          plain(input.repo),
           input.title,
           plain(input.stage),
           input.area,

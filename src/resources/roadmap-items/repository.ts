@@ -12,6 +12,7 @@ import type { RoadmapItem, RoadmapItemInput, RoadmapItemKey } from "./model";
  * that holds nothing in the field is in no range.
  */
 export type RoadmapItemFilter = Readonly<{
+  repo?: string;
   title?: string;
   stage?: string;
   area?: string;
@@ -37,6 +38,7 @@ export type RoadmapItemFilter = Readonly<{
 export type RoadmapItemSort = Readonly<{
   by:
     | "id"
+    | "repo"
     | "title"
     | "stage"
     | "area"
@@ -155,6 +157,7 @@ const SORT_KEYS: Readonly<
   Record<RoadmapItemSort["by"], (record: RoadmapItem) => string | number | undefined>
 > = {
   id: (record) => record.id.toLowerCase(),
+  repo: (record) => record.repo ?? undefined,
   title: (record) => record.title,
   stage: (record) => record.stage ?? undefined,
   area: (record) => record.area,
@@ -225,6 +228,7 @@ const within = (
 const holds =
   (filter: RoadmapItemFilter) =>
   (record: RoadmapItem): boolean =>
+    (filter.repo === undefined || record.repo === filter.repo) &&
     (filter.title === undefined || record.title === filter.title) &&
     (filter.stage === undefined || record.stage === filter.stage) &&
     (filter.area === undefined || record.area === filter.area) &&

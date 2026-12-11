@@ -14,6 +14,7 @@ import { roadmapItemInputSchema } from "./schema";
  * a required number at 0 instead would submit a value nobody entered.
  */
 export type RoadmapItemValues = Readonly<{
+  repo: string | undefined;
   title: string;
   stage: "planned" | "in-progress" | "beta" | "shipped" | undefined;
   area: "api" | "sdk" | "dashboard" | "webhooks" | "security" | undefined;
@@ -27,6 +28,7 @@ export type RoadmapItemValues = Readonly<{
 export type RoadmapItemData = z.output<typeof roadmapItemInputSchema>;
 
 export const roadmapItemInitialValues: RoadmapItemValues = {
+  repo: "Scrumrot/formationjs",
   title: "",
   stage: "planned",
   area: undefined,
@@ -43,6 +45,7 @@ export const roadmapItemInitialValues: RoadmapItemValues = {
  * no field for (an id, a timestamp the server writes); that is left behind.
  */
 export type RoadmapItemStored = Readonly<{
+  repo?: string | null | undefined;
   title?: string | null | undefined;
   stage?: "planned" | "in-progress" | "beta" | "shipped" | null | undefined;
   area?: "api" | "sdk" | "dashboard" | "webhooks" | "security" | null | undefined;
@@ -61,6 +64,7 @@ export type RoadmapItemStored = Readonly<{
  * form made for its owner, and saving would write it.
  */
 export const roadmapItemValuesFrom = (stored: RoadmapItemStored): RoadmapItemValues => ({
+  repo: stored.repo ?? undefined,
   title: stored.title ?? "",
   stage: stored.stage ?? undefined,
   area: stored.area ?? undefined,
@@ -74,7 +78,7 @@ export const roadmapItemValuesFrom = (stored: RoadmapItemStored): RoadmapItemVal
 
 // One union per kind of control, so a typo'd path — or a number path handed to
 // a text control — fails to compile at the hook instead of rendering blank.
-export type RoadmapItemTextPath = "title" | "description";
+export type RoadmapItemTextPath = "repo" | "title" | "description";
 
 export type RoadmapItemNumberPath = "upvotes";
 
@@ -95,6 +99,7 @@ type Dict<T> = Readonly<Record<string, T | undefined>>;
  * "*" stands for any row.
  */
 const emptyValues: Dict<null | undefined> = {
+  repo: undefined,
   description: undefined,
 };
 
@@ -362,6 +367,7 @@ export type FormHandle = Readonly<{
 
 /** Every path this form shows an error at. "*" stands for any row. */
 const SHOWN_AT: readonly string[] = [
+  "repo",
   "title",
   "stage",
   "area",

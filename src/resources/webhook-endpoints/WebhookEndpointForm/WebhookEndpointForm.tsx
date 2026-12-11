@@ -23,6 +23,11 @@ export const WebhookEndpointForm = ({
     <Box component="form" noValidate onSubmit={form.handleSubmit(onSubmit)}>
       <Stack spacing={2}>
         <TextControl
+          path="repo"
+          label="Repository"
+          description="GitHub owner/repo or product slug this webhook listens to (for example Scrumrot/formationjs)."
+        />
+        <TextControl
           path="label"
           label="Subscriber Label"
           description="Human-readable name for the destination system."

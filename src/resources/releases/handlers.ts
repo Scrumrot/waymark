@@ -299,6 +299,7 @@ const queryOf = (url: string): string => (url.includes("?") ? url.slice(url.inde
 /** The fields this list can be put in order of. */
 const SORTS: readonly ReleaseSort["by"][] = [
   "id",
+  "repo",
   "version",
   "headline",
   "channel",
@@ -405,6 +406,7 @@ const FILTERS: ReadonlyMap<string, (raw: string) => Narrowing> = new Map<
   string,
   (raw: string) => Narrowing
 >([
+  ["repo", (raw) => ({ filter: { repo: raw } })],
   ["version", (raw) => ({ filter: { version: raw } })],
   ["headline", (raw) => ({ filter: { headline: raw } })],
   ["channel", (raw) => ({ filter: { channel: raw } })],

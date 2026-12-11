@@ -21,11 +21,12 @@ export const releaseExample: Readonly<{
   replace: z.input<typeof releaseInputSchema>;
 }> = {
   create: {
+    repo: "Scrumrot/formationjs",
     version: "v1.8.0",
     headline: "Signed release webhooks and cursor pagination",
-    channel: "canary",
+    channel: "stable",
     publishedOn: "2026-12-10",
-    impactScore: 5,
+    impactScore: 6,
     notice: {
       kind: "feature",
       summary: "Added HMAC-SHA256 webhook signatures with replay protection headers.",
@@ -39,11 +40,12 @@ export const releaseExample: Readonly<{
     ],
   },
   replace: {
+    repo: "Scrumrot/formationjs",
     version: "v1.8.0",
     headline: "Signed release webhooks and cursor pagination",
-    channel: "stable",
+    channel: "beta",
     publishedOn: "2026-12-10",
-    impactScore: 10,
+    impactScore: 1,
     notice: {
       kind: "feature",
       summary: "Added HMAC-SHA256 webhook signatures with replay protection headers.",

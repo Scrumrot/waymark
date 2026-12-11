@@ -304,6 +304,7 @@ const queryOf = (url: string): string => (url.includes("?") ? url.slice(url.inde
 /** The fields this list can be put in order of. */
 const SORTS: readonly WebhookEndpointSort["by"][] = [
   "id",
+  "repo",
   "label",
   "targetUrl",
   "channelFilter",
@@ -400,6 +401,7 @@ const FILTERS: ReadonlyMap<string, (raw: string) => Narrowing> = new Map<
   string,
   (raw: string) => Narrowing
 >([
+  ["repo", (raw) => ({ filter: { repo: raw } })],
   ["label", (raw) => ({ filter: { label: raw } })],
   ["targetUrl", (raw) => ({ filter: { targetUrl: raw } })],
   ["channelFilter", (raw) => ({ filter: { channelFilter: raw } })],

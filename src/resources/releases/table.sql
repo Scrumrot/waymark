@@ -2,6 +2,9 @@
 -- One row per release. Public changelog entry published from CI or the dashboard.
 create table "releases" (
   "id" uuid primary key default gen_random_uuid(),
+  "repo" text default 'Scrumrot/formationjs'
+    constraint "releases_repo_min_length" check (char_length("repo") >= 2)
+    constraint "releases_repo_max_length" check (char_length("repo") <= 100),
   -- not checked here, only by the API: its pattern
   "version" text not null
     constraint "releases_version_min_length" check (char_length("version") >= 5)

@@ -27,19 +27,19 @@ const json = (value: unknown): string | null =>
   value === undefined || value === null ? null : JSON.stringify(value);
 
 // Every statement reads the same columns, in the form a record holds them.
-const COLUMNS = `"id", "version", "headline", "channel", to_char("published_on", 'YYYY-MM-DD') as "published_on", "impact_score", "notice", "links", to_char("created_at" at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') as "created_at", to_char("updated_at" at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') as "updated_at"`;
+const COLUMNS = `"id", "repo", "version", "headline", "channel", to_char("published_on", 'YYYY-MM-DD') as "published_on", "impact_score", "notice", "links", to_char("created_at" at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') as "created_at", to_char("updated_at" at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') as "updated_at"`;
 
-const LIST = `select ${COLUMNS} from "releases" where ($1::text is null or "version" = $1) and ($2::text is null or "headline" = $2) and ($3::text is null or "channel" = $3) and ($4::bigint is null or "impact_score" = $4) and ($5::date is null or "published_on" >= $5::date) and ($6::date is null or "published_on" <= $6::date) and ($7::bigint is null or "impact_score" >= $7::bigint) and ($8::bigint is null or "impact_score" <= $8::bigint) and ($9::timestamptz is null or date_trunc('milliseconds', "created_at") >= date_trunc('milliseconds', $9::timestamptz)) and ($10::timestamptz is null or date_trunc('milliseconds', "created_at") <= date_trunc('milliseconds', $10::timestamptz)) and ($11::timestamptz is null or date_trunc('milliseconds', "updated_at") >= date_trunc('milliseconds', $11::timestamptz)) and ($12::timestamptz is null or date_trunc('milliseconds', "updated_at") <= date_trunc('milliseconds', $12::timestamptz)) order by date_trunc('milliseconds', "created_at"), "id" limit $13 offset $14`;
-const COUNT = `select count(*) as "total" from "releases" where ($1::text is null or "version" = $1) and ($2::text is null or "headline" = $2) and ($3::text is null or "channel" = $3) and ($4::bigint is null or "impact_score" = $4) and ($5::date is null or "published_on" >= $5::date) and ($6::date is null or "published_on" <= $6::date) and ($7::bigint is null or "impact_score" >= $7::bigint) and ($8::bigint is null or "impact_score" <= $8::bigint) and ($9::timestamptz is null or date_trunc('milliseconds', "created_at") >= date_trunc('milliseconds', $9::timestamptz)) and ($10::timestamptz is null or date_trunc('milliseconds', "created_at") <= date_trunc('milliseconds', $10::timestamptz)) and ($11::timestamptz is null or date_trunc('milliseconds', "updated_at") >= date_trunc('milliseconds', $11::timestamptz)) and ($12::timestamptz is null or date_trunc('milliseconds', "updated_at") <= date_trunc('milliseconds', $12::timestamptz))`;
+const LIST = `select ${COLUMNS} from "releases" where ($1::text is null or "repo" = $1) and ($2::text is null or "version" = $2) and ($3::text is null or "headline" = $3) and ($4::text is null or "channel" = $4) and ($5::bigint is null or "impact_score" = $5) and ($6::date is null or "published_on" >= $6::date) and ($7::date is null or "published_on" <= $7::date) and ($8::bigint is null or "impact_score" >= $8::bigint) and ($9::bigint is null or "impact_score" <= $9::bigint) and ($10::timestamptz is null or date_trunc('milliseconds', "created_at") >= date_trunc('milliseconds', $10::timestamptz)) and ($11::timestamptz is null or date_trunc('milliseconds', "created_at") <= date_trunc('milliseconds', $11::timestamptz)) and ($12::timestamptz is null or date_trunc('milliseconds', "updated_at") >= date_trunc('milliseconds', $12::timestamptz)) and ($13::timestamptz is null or date_trunc('milliseconds', "updated_at") <= date_trunc('milliseconds', $13::timestamptz)) order by date_trunc('milliseconds', "created_at"), "id" limit $14 offset $15`;
+const COUNT = `select count(*) as "total" from "releases" where ($1::text is null or "repo" = $1) and ($2::text is null or "version" = $2) and ($3::text is null or "headline" = $3) and ($4::text is null or "channel" = $4) and ($5::bigint is null or "impact_score" = $5) and ($6::date is null or "published_on" >= $6::date) and ($7::date is null or "published_on" <= $7::date) and ($8::bigint is null or "impact_score" >= $8::bigint) and ($9::bigint is null or "impact_score" <= $9::bigint) and ($10::timestamptz is null or date_trunc('milliseconds', "created_at") >= date_trunc('milliseconds', $10::timestamptz)) and ($11::timestamptz is null or date_trunc('milliseconds', "created_at") <= date_trunc('milliseconds', $11::timestamptz)) and ($12::timestamptz is null or date_trunc('milliseconds', "updated_at") >= date_trunc('milliseconds', $12::timestamptz)) and ($13::timestamptz is null or date_trunc('milliseconds', "updated_at") <= date_trunc('milliseconds', $13::timestamptz))`;
 
 // The list in an order that was asked for: the statement above, but for what
 // follows `order by`. Joined and not interpolated, so that nothing in an order
 // is read as part of this module's code.
 const sorted = (order: string): string =>
   [
-    `select ${COLUMNS} from "releases" where ($1::text is null or "version" = $1) and ($2::text is null or "headline" = $2) and ($3::text is null or "channel" = $3) and ($4::bigint is null or "impact_score" = $4) and ($5::date is null or "published_on" >= $5::date) and ($6::date is null or "published_on" <= $6::date) and ($7::bigint is null or "impact_score" >= $7::bigint) and ($8::bigint is null or "impact_score" <= $8::bigint) and ($9::timestamptz is null or date_trunc('milliseconds', "created_at") >= date_trunc('milliseconds', $9::timestamptz)) and ($10::timestamptz is null or date_trunc('milliseconds', "created_at") <= date_trunc('milliseconds', $10::timestamptz)) and ($11::timestamptz is null or date_trunc('milliseconds', "updated_at") >= date_trunc('milliseconds', $11::timestamptz)) and ($12::timestamptz is null or date_trunc('milliseconds', "updated_at") <= date_trunc('milliseconds', $12::timestamptz)) order by`,
+    `select ${COLUMNS} from "releases" where ($1::text is null or "repo" = $1) and ($2::text is null or "version" = $2) and ($3::text is null or "headline" = $3) and ($4::text is null or "channel" = $4) and ($5::bigint is null or "impact_score" = $5) and ($6::date is null or "published_on" >= $6::date) and ($7::date is null or "published_on" <= $7::date) and ($8::bigint is null or "impact_score" >= $8::bigint) and ($9::bigint is null or "impact_score" <= $9::bigint) and ($10::timestamptz is null or date_trunc('milliseconds', "created_at") >= date_trunc('milliseconds', $10::timestamptz)) and ($11::timestamptz is null or date_trunc('milliseconds', "created_at") <= date_trunc('milliseconds', $11::timestamptz)) and ($12::timestamptz is null or date_trunc('milliseconds', "updated_at") >= date_trunc('milliseconds', $12::timestamptz)) and ($13::timestamptz is null or date_trunc('milliseconds', "updated_at") <= date_trunc('milliseconds', $13::timestamptz)) order by`,
     order,
-    `limit $13 offset $14`,
+    `limit $14 offset $15`,
   ].join(" ");
 
 // Each order it can be asked for, smallest first and then largest first: see the
@@ -50,6 +50,10 @@ const SORTED: Readonly<
   Record<ReleaseSort["by"], readonly [ascending: string, descending: string]>
 > = {
   id: [sorted(`"id"`), sorted(`"id" desc`)],
+  repo: [
+    sorted(`"repo" collate "C" nulls last, "id"`),
+    sorted(`"repo" collate "C" desc nulls last, "id"`),
+  ],
   version: [sorted(`"version" collate "C", "id"`), sorted(`"version" collate "C" desc, "id"`)],
   headline: [sorted(`"headline" collate "C", "id"`), sorted(`"headline" collate "C" desc, "id"`)],
   channel: [
@@ -71,17 +75,17 @@ const SORTED: Readonly<
   ],
 };
 
-const CREATE = `insert into "releases" ("version", "headline", "channel", "published_on", "impact_score", "notice", "links")
-values ($1, $2, $3, $4, $5, $6::jsonb, $7::jsonb)
+const CREATE = `insert into "releases" ("repo", "version", "headline", "channel", "published_on", "impact_score", "notice", "links")
+values ($1, $2, $3, $4, $5, $6, $7::jsonb, $8::jsonb)
 returning ${COLUMNS}`;
 const UPDATE = `update "releases"
-set "version" = $2, "headline" = $3, "channel" = $4, "published_on" = $5, "impact_score" = $6, "notice" = $7::jsonb, "links" = $8::jsonb, "updated_at" = now()
+set "repo" = $2, "version" = $3, "headline" = $4, "channel" = $5, "published_on" = $6, "impact_score" = $7, "notice" = $8::jsonb, "links" = $9::jsonb, "updated_at" = now()
 where "id" = $1
 returning ${COLUMNS}`;
 const HELD = `select ${COLUMNS}, xmin::text as "xmin" from "releases" where "id" = $1`;
 const REVISE = `update "releases"
-set "version" = $2, "headline" = $3, "channel" = $4, "published_on" = $5, "impact_score" = $6, "notice" = $7::jsonb, "links" = $8::jsonb, "updated_at" = now()
-where "id" = $1 and xmin::text = $9
+set "repo" = $2, "version" = $3, "headline" = $4, "channel" = $5, "published_on" = $6, "impact_score" = $7, "notice" = $8::jsonb, "links" = $9::jsonb, "updated_at" = now()
+where "id" = $1 and xmin::text = $10
 returning ${COLUMNS}`;
 const REMOVE = `delete from "releases" where "id" = $1 returning "id"`;
 const READ = `select ${COLUMNS} from "releases" where "id" = $1`;
@@ -91,6 +95,7 @@ const REVISE_ATTEMPTS = 5;
 
 const toRecord = (row: Row): Release => ({
   id: typed<Release["id"]>(row["id"]),
+  ...(row["repo"] === null ? {} : { repo: typed<NonNullable<Release["repo"]>>(row["repo"]) }),
   version: typed<Release["version"]>(row["version"]),
   headline: typed<Release["headline"]>(row["headline"]),
   ...(row["channel"] === null
@@ -121,6 +126,7 @@ export const createPostgresReleaseRepository = (client: SqlClient): ReleaseRepos
       // One value for each filter and each end of a range, and null where the list is not narrowed by it:
       // the statement is the same text whatever was asked.
       const narrowed = [
+        filter.repo ?? null,
         filter.version ?? null,
         filter.headline ?? null,
         filter.channel ?? null,
@@ -152,6 +158,7 @@ export const createPostgresReleaseRepository = (client: SqlClient): ReleaseRepos
     },
     create: async (input) => {
       const [row] = await rows(CREATE, [
+        plain(input.repo),
         input.version,
         input.headline,
         plain(input.channel),
@@ -166,6 +173,7 @@ export const createPostgresReleaseRepository = (client: SqlClient): ReleaseRepos
     update: async (id, input) => {
       const [row] = await rows(UPDATE, [
         id,
+        plain(input.repo),
         input.version,
         input.headline,
         plain(input.channel),
@@ -192,6 +200,7 @@ export const createPostgresReleaseRepository = (client: SqlClient): ReleaseRepos
         // version that was read, and finds no row when another write came between.
         const [row] = await rows(REVISE, [
           id,
+          plain(input.repo),
           input.version,
           input.headline,
           plain(input.channel),

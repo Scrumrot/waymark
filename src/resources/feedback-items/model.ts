@@ -11,6 +11,7 @@ import { feedbackItemSchema } from "./schema";
 export const feedbackItemInputSchema = feedbackItemSchema
   .omit({ id: true, createdAt: true, updatedAt: true })
   .extend({
+    repo: feedbackItemSchema.shape.repo.default("Scrumrot/formationjs"),
     urgency: feedbackItemSchema.shape.urgency.default("important"),
     planTier: feedbackItemSchema.shape.planTier.default("free"),
     teamSeats: feedbackItemSchema.shape.teamSeats.default(5),

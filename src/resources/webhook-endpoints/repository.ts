@@ -12,6 +12,7 @@ import type { WebhookEndpoint, WebhookEndpointInput, WebhookEndpointKey } from "
  * that holds nothing in the field is in no range.
  */
 export type WebhookEndpointFilter = Readonly<{
+  repo?: string;
   label?: string;
   targetUrl?: string;
   channelFilter?: string;
@@ -32,6 +33,7 @@ export type WebhookEndpointFilter = Readonly<{
 export type WebhookEndpointSort = Readonly<{
   by:
     | "id"
+    | "repo"
     | "label"
     | "targetUrl"
     | "channelFilter"
@@ -148,6 +150,7 @@ const SORT_KEYS: Readonly<
   Record<WebhookEndpointSort["by"], (record: WebhookEndpoint) => string | number | undefined>
 > = {
   id: (record) => record.id.toLowerCase(),
+  repo: (record) => record.repo ?? undefined,
   label: (record) => record.label,
   targetUrl: (record) => record.targetUrl,
   channelFilter: (record) => record.channelFilter ?? undefined,
@@ -217,6 +220,7 @@ const within = (
 const holds =
   (filter: WebhookEndpointFilter) =>
   (record: WebhookEndpoint): boolean =>
+    (filter.repo === undefined || record.repo === filter.repo) &&
     (filter.label === undefined || record.label === filter.label) &&
     (filter.targetUrl === undefined || record.targetUrl === filter.targetUrl) &&
     (filter.channelFilter === undefined || record.channelFilter === filter.channelFilter) &&

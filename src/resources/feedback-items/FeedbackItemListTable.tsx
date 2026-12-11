@@ -69,6 +69,23 @@ export const FeedbackItemListTable = ({
             {onSort !== undefined ? (
               <TableCell
                 sx={{ whiteSpace: "nowrap" }}
+                sortDirection={sortedBy === "repo" && (sortedDescending ? "desc" : "asc")}
+                aria-sort={sortedBy === "repo" ? sortedDirection : "none"}
+              >
+                <TableSortLabel
+                  active={sortedBy === "repo"}
+                  direction={sortedBy === "repo" && sortedDescending ? "desc" : "asc"}
+                  onClick={() => onSort("repo")}
+                >
+                  Repository
+                </TableSortLabel>
+              </TableCell>
+            ) : (
+              <TableCell sx={{ whiteSpace: "nowrap" }}>Repository</TableCell>
+            )}
+            {onSort !== undefined ? (
+              <TableCell
+                sx={{ whiteSpace: "nowrap" }}
                 sortDirection={sortedBy === "title" && (sortedDescending ? "desc" : "asc")}
                 aria-sort={sortedBy === "title" ? sortedDirection : "none"}
               >
@@ -232,12 +249,13 @@ export const FeedbackItemListTable = ({
         <TableBody>
           {rows.length === 0 ? (
             <TableRow>
-              <TableCell colSpan={11}>{emptyLabel}</TableCell>
+              <TableCell colSpan={12}>{emptyLabel}</TableCell>
             </TableRow>
           ) : null}
           {rows.map((row) => (
             <TableRow key={row.id}>
               <TableCell>{row.id}</TableCell>
+              <TableCell>{row.repo ?? ""}</TableCell>
               <TableCell>{row.title}</TableCell>
               <TableCell>
                 {row.category === "feature-request"

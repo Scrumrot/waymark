@@ -187,4 +187,32 @@ describe("Waymark public & role-aware UI", () => {
     );
     expect(screen.getByRole("button", { name: "Sign in" })).toBeDefined();
   });
+
+  it("navigates to the How to Waymark guide page from AppBar and back to Releases", async () => {
+    const url = await served();
+
+    render(
+      <Frame session={readySession({ kind: "anonymous" })} url={url} />,
+    );
+
+    const navLinks = screen.getAllByRole("link", { name: "How to Waymark" });
+    fireEvent.click(navLinks[0]!);
+
+    expect(window.location.pathname).toBe("/how-to");
+    expect(
+      screen.getByRole("heading", { level: 1, name: "How to Waymark" }),
+    ).toBeDefined();
+    expect(
+      screen.getByText("Viewing as: anonymous visitor"),
+    ).toBeDefined();
+    expect(
+      screen.getByRole("table", { name: "Role permissions matrix" }),
+    ).toBeDefined();
+
+    fireEvent.click(screen.getByRole("link", { name: "Browse Releases" }));
+    expect(window.location.pathname).toBe("/releases");
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Releases" }),
+    ).toBeDefined();
+  });
 });

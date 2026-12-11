@@ -70,6 +70,23 @@ export const ReleaseListTable = ({
             {onSort !== undefined ? (
               <TableCell
                 sx={{ whiteSpace: "nowrap" }}
+                sortDirection={sortedBy === "repo" && (sortedDescending ? "desc" : "asc")}
+                aria-sort={sortedBy === "repo" ? sortedDirection : "none"}
+              >
+                <TableSortLabel
+                  active={sortedBy === "repo"}
+                  direction={sortedBy === "repo" && sortedDescending ? "desc" : "asc"}
+                  onClick={() => onSort("repo")}
+                >
+                  Repository
+                </TableSortLabel>
+              </TableCell>
+            ) : (
+              <TableCell sx={{ whiteSpace: "nowrap" }}>Repository</TableCell>
+            )}
+            {onSort !== undefined ? (
+              <TableCell
+                sx={{ whiteSpace: "nowrap" }}
                 sortDirection={sortedBy === "version" && (sortedDescending ? "desc" : "asc")}
                 aria-sort={sortedBy === "version" ? sortedDirection : "none"}
               >
@@ -199,12 +216,13 @@ export const ReleaseListTable = ({
         <TableBody>
           {rows.length === 0 ? (
             <TableRow>
-              <TableCell colSpan={9}>{emptyLabel}</TableCell>
+              <TableCell colSpan={10}>{emptyLabel}</TableCell>
             </TableRow>
           ) : null}
           {rows.map((row) => (
             <TableRow key={row.id}>
               <TableCell>{row.id}</TableCell>
+              <TableCell>{row.repo ?? ""}</TableCell>
               <TableCell>{row.version}</TableCell>
               <TableCell>{row.headline}</TableCell>
               <TableCell>

@@ -14,6 +14,7 @@ import { feedbackItemInputSchema } from "./schema";
  * a required number at 0 instead would submit a value nobody entered.
  */
 export type FeedbackItemValues = Readonly<{
+  repo: string | undefined;
   title: string;
   category: "feature-request" | "integration" | "dx-ergonomics" | "bug" | undefined;
   urgency: "nice-to-have" | "important" | "blocking" | undefined;
@@ -27,6 +28,7 @@ export type FeedbackItemValues = Readonly<{
 export type FeedbackItemData = z.output<typeof feedbackItemInputSchema>;
 
 export const feedbackItemInitialValues: FeedbackItemValues = {
+  repo: "Scrumrot/formationjs",
   title: "",
   category: undefined,
   urgency: "important",
@@ -43,6 +45,7 @@ export const feedbackItemInitialValues: FeedbackItemValues = {
  * no field for (an id, a timestamp the server writes); that is left behind.
  */
 export type FeedbackItemStored = Readonly<{
+  repo?: string | null | undefined;
   title?: string | null | undefined;
   category?: "feature-request" | "integration" | "dx-ergonomics" | "bug" | null | undefined;
   urgency?: "nice-to-have" | "important" | "blocking" | null | undefined;
@@ -61,6 +64,7 @@ export type FeedbackItemStored = Readonly<{
  * form made for its owner, and saving would write it.
  */
 export const feedbackItemValuesFrom = (stored: FeedbackItemStored): FeedbackItemValues => ({
+  repo: stored.repo ?? undefined,
   title: stored.title ?? "",
   category: stored.category ?? undefined,
   urgency: stored.urgency ?? undefined,
@@ -74,7 +78,7 @@ export const feedbackItemValuesFrom = (stored: FeedbackItemStored): FeedbackItem
 
 // One union per kind of control, so a typo'd path — or a number path handed to
 // a text control — fails to compile at the hook instead of rendering blank.
-export type FeedbackItemTextPath = "title" | "details";
+export type FeedbackItemTextPath = "repo" | "title" | "details";
 
 export type FeedbackItemNumberPath = "teamSeats";
 
@@ -93,6 +97,7 @@ type Dict<T> = Readonly<Record<string, T | undefined>>;
  * "*" stands for any row.
  */
 const emptyValues: Dict<null | undefined> = {
+  repo: undefined,
   details: undefined,
 };
 
@@ -318,6 +323,7 @@ export type FormHandle = Readonly<{
 
 /** Every path this form shows an error at. "*" stands for any row. */
 const SHOWN_AT: readonly string[] = [
+  "repo",
   "title",
   "category",
   "urgency",

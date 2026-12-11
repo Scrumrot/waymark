@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "migrations": ["0001_create_tasks.sql", "0002_update.sql"],
+  "migrations": ["0001_create_tasks.sql", "0002_update.sql", "0003_update.sql"],
   "tables": [
     {
       "name": "feedback_items",
@@ -13,6 +13,24 @@
           "default": "gen_random_uuid()",
           "identity": false,
           "checks": []
+        },
+        {
+          "name": "repo",
+          "type": "text",
+          "nullable": true,
+          "default": "'Scrumrot/formationjs'",
+          "primaryKey": false,
+          "identity": false,
+          "checks": [
+            {
+              "name": "feedback_items_repo_min_length",
+              "expression": "char_length(\"repo\") >= 2"
+            },
+            {
+              "name": "feedback_items_repo_max_length",
+              "expression": "char_length(\"repo\") <= 100"
+            }
+          ]
         },
         {
           "name": "title",
@@ -150,6 +168,24 @@
           "checks": []
         },
         {
+          "name": "repo",
+          "type": "text",
+          "nullable": true,
+          "default": "'Scrumrot/formationjs'",
+          "primaryKey": false,
+          "identity": false,
+          "checks": [
+            {
+              "name": "releases_repo_min_length",
+              "expression": "char_length(\"repo\") >= 2"
+            },
+            {
+              "name": "releases_repo_max_length",
+              "expression": "char_length(\"repo\") <= 100"
+            }
+          ]
+        },
+        {
           "name": "version",
           "type": "text",
           "nullable": false,
@@ -270,6 +306,24 @@
           "default": "gen_random_uuid()",
           "identity": false,
           "checks": []
+        },
+        {
+          "name": "repo",
+          "type": "text",
+          "nullable": true,
+          "default": "'Scrumrot/formationjs'",
+          "primaryKey": false,
+          "identity": false,
+          "checks": [
+            {
+              "name": "roadmap_items_repo_min_length",
+              "expression": "char_length(\"repo\") >= 2"
+            },
+            {
+              "name": "roadmap_items_repo_max_length",
+              "expression": "char_length(\"repo\") <= 100"
+            }
+          ]
         },
         {
           "name": "title",
@@ -395,6 +449,24 @@
           "default": "gen_random_uuid()",
           "identity": false,
           "checks": []
+        },
+        {
+          "name": "repo",
+          "type": "text",
+          "nullable": true,
+          "default": "'Scrumrot/formationjs'",
+          "primaryKey": false,
+          "identity": false,
+          "checks": [
+            {
+              "name": "webhook_endpoints_repo_min_length",
+              "expression": "char_length(\"repo\") >= 2"
+            },
+            {
+              "name": "webhook_endpoints_repo_max_length",
+              "expression": "char_length(\"repo\") <= 100"
+            }
+          ]
         },
         {
           "name": "label",

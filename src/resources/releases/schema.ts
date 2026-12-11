@@ -4,6 +4,11 @@ import { z } from "zod";
 /** Public changelog entry published from CI or the dashboard. */
 export const releaseSchema = z.object({
   id: z.uuid("Enter a valid UUID"),
+  repo: z
+    .string()
+    .min(2, "Must be at least 2 characters")
+    .max(100, "Must be at most 100 characters")
+    .optional(),
   version: z
     .string()
     .min(5, "Must be at least 5 characters")

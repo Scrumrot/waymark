@@ -168,6 +168,8 @@ export const roadmapItemOpenApi = (mount = "/roadmap-items") => {
                 enum: [
                   "id",
                   "-id",
+                  "repo",
+                  "-repo",
                   "title",
                   "-title",
                   "stage",
@@ -188,6 +190,12 @@ export const roadmapItemOpenApi = (mount = "/roadmap-items") => {
                   "-updatedAt",
                 ],
               },
+            },
+            {
+              name: "repo",
+              in: "query",
+              description: "Only the roadmap items that hold exactly this value.",
+              schema: { type: "string" },
             },
             {
               name: "title",

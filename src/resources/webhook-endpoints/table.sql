@@ -2,6 +2,9 @@
 -- One row per webhook endpoint. Pro-tier release notification webhook subscriber.
 create table "webhook_endpoints" (
   "id" uuid primary key default gen_random_uuid(),
+  "repo" text default 'Scrumrot/formationjs'
+    constraint "webhook_endpoints_repo_min_length" check (char_length("repo") >= 2)
+    constraint "webhook_endpoints_repo_max_length" check (char_length("repo") <= 100),
   "label" text not null
     constraint "webhook_endpoints_label_min_length" check (char_length("label") >= 2)
     constraint "webhook_endpoints_label_max_length" check (char_length("label") <= 80),

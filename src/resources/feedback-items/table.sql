@@ -2,6 +2,9 @@
 -- One row per feedback item. Customer feature request or bug report with B2B seat signals.
 create table "feedback_items" (
   "id" uuid primary key default gen_random_uuid(),
+  "repo" text default 'Scrumrot/formationjs'
+    constraint "feedback_items_repo_min_length" check (char_length("repo") >= 2)
+    constraint "feedback_items_repo_max_length" check (char_length("repo") <= 100),
   "title" text not null
     constraint "feedback_items_title_min_length" check (char_length("title") >= 4)
     constraint "feedback_items_title_max_length" check (char_length("title") <= 140),

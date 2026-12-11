@@ -23,6 +23,11 @@ export const RoadmapItemForm = ({
     <Box component="form" noValidate onSubmit={form.handleSubmit(onSubmit)}>
       <Stack spacing={2}>
         <TextControl
+          path="repo"
+          label="Repository"
+          description="GitHub owner/repo or product slug this milestone is for (for example Scrumrot/formationjs)."
+        />
+        <TextControl
           path="title"
           label="Title"
           description="Customer-facing milestone name."

@@ -29,6 +29,8 @@ export const ReleaseDetails = ({ record }: ReleaseDetailsProps) => {
       >
         <dt>Id</dt>
         <dd>{record.id}</dd>
+        <dt>Repository</dt>
+        <dd>{record.repo ?? "Not set"}</dd>
         <dt>Version</dt>
         <dd>{record.version}</dd>
         <dt>Headline</dt>

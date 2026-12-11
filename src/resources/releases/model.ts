@@ -11,6 +11,7 @@ import { releaseSchema } from "./schema";
 export const releaseInputSchema = releaseSchema
   .omit({ id: true, createdAt: true, updatedAt: true })
   .extend({
+    repo: releaseSchema.shape.repo.default("Scrumrot/formationjs"),
     channel: releaseSchema.shape.channel.default("stable"),
     impactScore: releaseSchema.shape.impactScore.default(5),
   });

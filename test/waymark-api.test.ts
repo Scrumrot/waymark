@@ -318,6 +318,59 @@ describe("Waymark role-based access and API workflows", () => {
     expect((await admin.releases.read(releaseId)).kind).toBe("not_found");
   });
 
+  it("tags each record with its target repository and filters multi-repo releases cleanly", async () => {
+    const url = await startPersonaServer();
+    const maintainer = clientsFor(url, "maintainer");
+    const anonymous = clientsFor(url);
+
+    const formationRelease = await maintainer.releases.create({
+      repo: "Scrumrot/formationjs",
+      version: "v0.1.0",
+      headline: "Deterministic schema-to-fullstack compiler",
+      channel: "stable",
+      publishedOn: "2026-12-10",
+      impactScore: 9,
+      notice: {
+        kind: "feature",
+        summary: "Compile JSON Schema and Zod to Hono, Axum, Postgres, and React.",
+      },
+    });
+    expect(formationRelease.kind).toBe("created");
+
+    const formstandRelease = await maintainer.releases.create({
+      repo: "Scrumrot/formstand",
+      version: "v1.4.0",
+      headline: "Zero-boilerplate typed form stores",
+      channel: "stable",
+      publishedOn: "2026-12-11",
+      impactScore: 8,
+      notice: {
+        kind: "improvement",
+        summary: "Faster discriminated-union branch switching.",
+        latencyGainPct: 35,
+      },
+    });
+    expect(formstandRelease.kind).toBe("created");
+
+    const onlyFormation = await anonymous.releases.list({
+      filter: { repo: "Scrumrot/formationjs" },
+    });
+    expect(onlyFormation.kind).toBe("ok");
+    if (onlyFormation.kind === "ok") {
+      expect(onlyFormation.page.total).toBe(1);
+      expect(onlyFormation.page.items[0]?.repo).toBe("Scrumrot/formationjs");
+    }
+
+    const onlyFormstand = await anonymous.releases.list({
+      filter: { repo: "Scrumrot/formstand" },
+    });
+    expect(onlyFormstand.kind).toBe("ok");
+    if (onlyFormstand.kind === "ok") {
+      expect(onlyFormstand.page.total).toBe(1);
+      expect(onlyFormstand.page.items[0]?.repo).toBe("Scrumrot/formstand");
+    }
+  });
+
   it("seeds realistic Waymark demo data idempotently using a real dev OIDC token and supports B2B seat range filtering", async () => {
     const audience = "waymark-api";
     const provider = await identityProvider({

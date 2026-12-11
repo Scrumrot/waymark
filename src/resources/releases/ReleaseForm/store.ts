@@ -14,6 +14,7 @@ import { releaseInputSchema } from "./schema";
  * a required number at 0 instead would submit a value nobody entered.
  */
 export type ReleaseValues = Readonly<{
+  repo: string | undefined;
   version: string;
   headline: string;
   channel: "stable" | "beta" | "canary" | undefined;
@@ -47,6 +48,7 @@ export type ReleaseValues = Readonly<{
 export type ReleaseData = z.output<typeof releaseInputSchema>;
 
 export const releaseInitialValues: ReleaseValues = {
+  repo: "Scrumrot/formationjs",
   version: "",
   headline: "",
   channel: "stable",
@@ -63,6 +65,7 @@ export const releaseInitialValues: ReleaseValues = {
  * no field for (an id, a timestamp the server writes); that is left behind.
  */
 export type ReleaseStored = Readonly<{
+  repo?: string | null | undefined;
   version?: string | null | undefined;
   headline?: string | null | undefined;
   channel?: "stable" | "beta" | "canary" | null | undefined;
@@ -109,6 +112,7 @@ export type ReleaseStored = Readonly<{
  * form made for its owner, and saving would write it.
  */
 export const releaseValuesFrom = (stored: ReleaseStored): ReleaseValues => ({
+  repo: stored.repo ?? undefined,
   version: stored.version ?? "",
   headline: stored.headline ?? "",
   channel: stored.channel ?? undefined,
@@ -145,6 +149,7 @@ export const releaseValuesFrom = (stored: ReleaseStored): ReleaseValues => ({
 // One union per kind of control, so a typo'd path — or a number path handed to
 // a text control — fails to compile at the hook instead of rendering blank.
 export type ReleaseTextPath =
+  | "repo"
   | "version"
   | "headline"
   | "notice.summary"
@@ -182,6 +187,7 @@ type Dict<T> = Readonly<Record<string, T | undefined>>;
  * "*" stands for any row.
  */
 const emptyValues: Dict<null | undefined> = {
+  repo: undefined,
   "notice.docsUrl": undefined,
 };
 
@@ -539,6 +545,7 @@ export type FormHandle = Readonly<{
 
 /** Every path this form shows an error at. "*" stands for any row. */
 const SHOWN_AT: readonly string[] = [
+  "repo",
   "version",
   "headline",
   "channel",

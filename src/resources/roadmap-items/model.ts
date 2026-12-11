@@ -11,6 +11,7 @@ import { roadmapItemSchema } from "./schema";
 export const roadmapItemInputSchema = roadmapItemSchema
   .omit({ id: true, createdAt: true, updatedAt: true })
   .extend({
+    repo: roadmapItemSchema.shape.repo.default("Scrumrot/formationjs"),
     stage: roadmapItemSchema.shape.stage.default("planned"),
     upvotes: roadmapItemSchema.shape.upvotes.default(1),
     tier: roadmapItemSchema.shape.tier.default("all-plans"),

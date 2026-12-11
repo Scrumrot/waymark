@@ -171,6 +171,8 @@ export const webhookEndpointOpenApi = (mount = "/webhook-endpoints") => {
                 enum: [
                   "id",
                   "-id",
+                  "repo",
+                  "-repo",
                   "label",
                   "-label",
                   "targetUrl",
@@ -187,6 +189,12 @@ export const webhookEndpointOpenApi = (mount = "/webhook-endpoints") => {
                   "-updatedAt",
                 ],
               },
+            },
+            {
+              name: "repo",
+              in: "query",
+              description: "Only the webhook endpoints that hold exactly this value.",
+              schema: { type: "string" },
             },
             {
               name: "label",

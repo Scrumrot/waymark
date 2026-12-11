@@ -11,6 +11,7 @@ import { webhookEndpointSchema } from "./schema";
 export const webhookEndpointInputSchema = webhookEndpointSchema
   .omit({ id: true, createdAt: true, updatedAt: true })
   .extend({
+    repo: webhookEndpointSchema.shape.repo.default("Scrumrot/formationjs"),
     channelFilter: webhookEndpointSchema.shape.channelFilter.default("stable-only"),
     enabled: webhookEndpointSchema.shape.enabled.default(true),
   });

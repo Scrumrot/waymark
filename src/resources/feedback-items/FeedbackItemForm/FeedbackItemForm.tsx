@@ -23,6 +23,11 @@ export const FeedbackItemForm = ({
     <Box component="form" noValidate onSubmit={form.handleSubmit(onSubmit)}>
       <Stack spacing={2}>
         <TextControl
+          path="repo"
+          label="Repository"
+          description="GitHub owner/repo or product slug this request applies to (for example Scrumrot/formationjs)."
+        />
+        <TextControl
           path="title"
           label="Title"
           description="Concise summary of the request or issue."

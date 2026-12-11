@@ -171,6 +171,8 @@ export const feedbackItemOpenApi = (mount = "/feedback-items") => {
                 enum: [
                   "id",
                   "-id",
+                  "repo",
+                  "-repo",
                   "title",
                   "-title",
                   "category",
@@ -191,6 +193,12 @@ export const feedbackItemOpenApi = (mount = "/feedback-items") => {
                   "-updatedAt",
                 ],
               },
+            },
+            {
+              name: "repo",
+              in: "query",
+              description: "Only the feedback items that hold exactly this value.",
+              schema: { type: "string" },
             },
             {
               name: "title",

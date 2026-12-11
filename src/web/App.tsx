@@ -17,6 +17,7 @@ import { useMemo, useState } from "react";
 import type { ReactElement } from "react";
 
 import { API_URL } from "./api";
+import { HowToPage } from "./HowToPage";
 import type { Api, AppPage, Navigation, Viewer } from "./pages";
 import { authentication, pages } from "./pages";
 import { go, linkTo, usePath } from "./router";
@@ -33,6 +34,7 @@ import { SIGNS_IN, useSession } from "./session";
 
 const TITLE = "Waymark";
 const TAGLINE = "Changelog · Roadmap · Customer Feedback";
+const HOW_TO_PATH = "/how-to";
 
 type Ready = Extract<Session, { kind: "ready" }>;
 
@@ -106,6 +108,7 @@ const ciCurlSnippet = (url: string): string =>
     `  -H "Authorization: Bearer $WAYMARK_TOKEN" \\`,
     `  -H "Content-Type: application/json" \\`,
     `  -d '{`,
+    `    "repo": "Scrumrot/formationjs",`,
     `    "version": "v2.1.0",`,
     `    "headline": "Zero-downtime webhook replay and cursor pagination",`,
     `    "channel": "stable",`,
@@ -193,6 +196,14 @@ export const ApiCallout = ({ url }: ApiCalloutProps) => {
           </Typography>
         </Box>
         <Stack direction="row" spacing={1} sx={{ flexShrink: 0 }}>
+          <Button
+            size="small"
+            variant="text"
+            component="a"
+            {...linkTo(HOW_TO_PATH)}
+          >
+            How to Waymark
+          </Button>
           <Button
             size="small"
             variant="outlined"
@@ -350,22 +361,32 @@ const body = ({ session, url, path }: BodyProps): ReactElement => {
             </Container>
           </Box>
           <Container component="main" sx={{ py: 3 }}>
-            <ApiCallout url={url} />
-            {asked.kind === "nothing" || !permitted ? (
-              // Something is there and this viewer is not shown it, or
-              // nothing is.
-              noPage(path, asked.kind !== "nothing")
-            ) : (
-              // Keyed by where it is, so that going from one page to another
-              // starts the new one from nothing and not from the last one's
-              // list. A list is where its page is whatever path led to it
-              // (the root leads to the first), and a record is at its own.
-              <Shown
-                key={asked.kind === "page" ? asked.page.path : path}
-                asked={asked}
-                session={session}
+            {path === HOW_TO_PATH ? (
+              <HowToPage
                 url={url}
+                viewer={session.viewer}
+                navigation={NAVIGATION}
               />
+            ) : (
+              <>
+                <ApiCallout url={url} />
+                {asked.kind === "nothing" || !permitted ? (
+                  // Something is there and this viewer is not shown it, or
+                  // nothing is.
+                  noPage(path, asked.kind !== "nothing")
+                ) : (
+                  // Keyed by where it is, so that going from one page to another
+                  // starts the new one from nothing and not from the last one's
+                  // list. A list is where its page is whatever path led to it
+                  // (the root leads to the first), and a record is at its own.
+                  <Shown
+                    key={asked.kind === "page" ? asked.page.path : path}
+                    asked={asked}
+                    session={session}
+                    url={url}
+                  />
+                )}
+              </>
             )}
           </Container>
         </>
@@ -419,6 +440,26 @@ export const Frame = ({ session, url = API_URL, unanswered }: FrameProps) => {
                 {TAGLINE}
               </Typography>
             </Stack>
+            <Button
+              color="inherit"
+              size="small"
+              component="a"
+              {...linkTo(HOW_TO_PATH)}
+              sx={{
+                textTransform: "none",
+                fontWeight: path === HOW_TO_PATH ? 700 : 500,
+                bgcolor:
+                  path === HOW_TO_PATH
+                    ? "rgba(56, 189, 248, 0.2)"
+                    : "transparent",
+                color:
+                  path === HOW_TO_PATH
+                    ? "#bae6fd"
+                    : "rgba(226, 232, 240, 0.92)",
+              }}
+            >
+              How to Waymark
+            </Button>
             <Button
               color="inherit"
               size="small"

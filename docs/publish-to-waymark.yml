@@ -70,6 +70,7 @@ jobs:
           AUTH0_CLIENT_ID: ${{ secrets.WAYMARK_AUTH0_CLIENT_ID }}
           AUTH0_CLIENT_SECRET: ${{ secrets.WAYMARK_AUTH0_CLIENT_SECRET }}
           EVENT_NAME: ${{ github.event_name }}
+          REPO_NAME: ${{ github.repository }}
           REPO_URL: ${{ github.server_url }}/${{ github.repository }}
           RELEASE_TAG: ${{ github.event.release.tag_name }}
           RELEASE_NAME: ${{ github.event.release.name }}
@@ -218,7 +219,9 @@ jobs:
                 : 5;
 
           const linkUrl = process.env.RELEASE_URL || process.env.REPO_URL;
+          const repoName = (process.env.REPO_NAME ?? "").trim();
           const payload = {
+            ...(repoName ? { repo: repoName } : {}),
             version,
             headline,
             channel,

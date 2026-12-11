@@ -12,6 +12,7 @@ import type { FeedbackItem, FeedbackItemInput, FeedbackItemKey } from "./model";
  * that holds nothing in the field is in no range.
  */
 export type FeedbackItemFilter = Readonly<{
+  repo?: string;
   title?: string;
   category?: string;
   urgency?: string;
@@ -36,6 +37,7 @@ export type FeedbackItemFilter = Readonly<{
 export type FeedbackItemSort = Readonly<{
   by:
     | "id"
+    | "repo"
     | "title"
     | "category"
     | "urgency"
@@ -154,6 +156,7 @@ const SORT_KEYS: Readonly<
   Record<FeedbackItemSort["by"], (record: FeedbackItem) => string | number | undefined>
 > = {
   id: (record) => record.id.toLowerCase(),
+  repo: (record) => record.repo ?? undefined,
   title: (record) => record.title,
   category: (record) => record.category,
   urgency: (record) => record.urgency ?? undefined,
@@ -224,6 +227,7 @@ const within = (
 const holds =
   (filter: FeedbackItemFilter) =>
   (record: FeedbackItem): boolean =>
+    (filter.repo === undefined || record.repo === filter.repo) &&
     (filter.title === undefined || record.title === filter.title) &&
     (filter.category === undefined || record.category === filter.category) &&
     (filter.urgency === undefined || record.urgency === filter.urgency) &&

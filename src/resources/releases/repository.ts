@@ -12,6 +12,7 @@ import type { Release, ReleaseInput, ReleaseKey } from "./model";
  * that holds nothing in the field is in no range.
  */
 export type ReleaseFilter = Readonly<{
+  repo?: string;
   version?: string;
   headline?: string;
   channel?: string;
@@ -35,6 +36,7 @@ export type ReleaseFilter = Readonly<{
 export type ReleaseSort = Readonly<{
   by:
     | "id"
+    | "repo"
     | "version"
     | "headline"
     | "channel"
@@ -150,6 +152,7 @@ const SORT_KEYS: Readonly<
   Record<ReleaseSort["by"], (record: Release) => string | number | undefined>
 > = {
   id: (record) => record.id.toLowerCase(),
+  repo: (record) => record.repo ?? undefined,
   version: (record) => record.version,
   headline: (record) => record.headline,
   channel: (record) => record.channel ?? undefined,
@@ -218,6 +221,7 @@ const within = (
 const holds =
   (filter: ReleaseFilter) =>
   (record: Release): boolean =>
+    (filter.repo === undefined || record.repo === filter.repo) &&
     (filter.version === undefined || record.version === filter.version) &&
     (filter.headline === undefined || record.headline === filter.headline) &&
     (filter.channel === undefined || record.channel === filter.channel) &&

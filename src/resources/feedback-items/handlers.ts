@@ -304,6 +304,7 @@ const queryOf = (url: string): string => (url.includes("?") ? url.slice(url.inde
 /** The fields this list can be put in order of. */
 const SORTS: readonly FeedbackItemSort["by"][] = [
   "id",
+  "repo",
   "title",
   "category",
   "urgency",
@@ -405,6 +406,7 @@ const FILTERS: ReadonlyMap<string, (raw: string) => Narrowing> = new Map<
   string,
   (raw: string) => Narrowing
 >([
+  ["repo", (raw) => ({ filter: { repo: raw } })],
   ["title", (raw) => ({ filter: { title: raw } })],
   ["category", (raw) => ({ filter: { category: raw } })],
   ["urgency", (raw) => ({ filter: { urgency: raw } })],

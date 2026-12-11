@@ -66,6 +66,7 @@ const SAID: Readonly<Record<Refused, string>> = {
  * a record may hold and then the most.
  */
 const NARROWED = [
+  "repo",
   "title",
   "stage",
   "area",
@@ -90,6 +91,7 @@ type Narrowed = (typeof NARROWED)[number];
 type Narrowing = Readonly<Record<Narrowed, string>>;
 
 const UNNARROWED: Narrowing = {
+  repo: "",
   title: "",
   stage: "",
   area: "",
@@ -204,6 +206,7 @@ const instantOf = (day: string, end: "from" | "to"): string | undefined => {
  * all the same, it narrows nothing.
  */
 const READ: Readonly<Record<Narrowed, (held: string) => RoadmapItemFilter>> = {
+  repo: (held) => ({ repo: held }),
   title: (held) => ({ title: held }),
   stage: (held) => ({ stage: held }),
   area: (held) => ({ area: held }),
@@ -611,6 +614,10 @@ export const useRoadmapItemListPage = ({ client, pageSize, may }: RoadmapItemLis
     problem: view.problem,
     /** One handle for each control over the list: what it holds, and what to call when that changes. */
     narrowing: {
+      repo: {
+        value: view.narrowing.repo,
+        setValue: (value: string): void => hold("repo", value),
+      },
       title: {
         value: view.narrowing.title,
         setValue: (value: string): void => hold("title", value),

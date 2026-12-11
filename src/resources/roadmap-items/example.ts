@@ -21,22 +21,24 @@ export const roadmapItemExample: Readonly<{
   replace: z.input<typeof roadmapItemInputSchema>;
 }> = {
   create: {
-    title: "Terraform provider for automated webhook provisioning",
-    stage: "in-progress",
-    area: "dashboard",
-    targetDate: "2027-02-15",
-    upvotes: 5,
-    tier: "enterprise",
-    description:
-      "Declarative HCL resources for managing Waymark release channels and webhook subscribers in GitOps pipelines.",
-  },
-  replace: {
+    repo: "Scrumrot/formationjs",
     title: "Terraform provider for automated webhook provisioning",
     stage: "beta",
     area: "webhooks",
     targetDate: "2027-02-15",
-    upvotes: 12,
+    upvotes: 6,
     tier: "all-plans",
+    description:
+      "Declarative HCL resources for managing Waymark release channels and webhook subscribers in GitOps pipelines.",
+  },
+  replace: {
+    repo: "Scrumrot/formationjs",
+    title: "Terraform provider for automated webhook provisioning",
+    stage: "shipped",
+    area: "security",
+    targetDate: "2027-02-15",
+    upvotes: 0,
+    tier: "pro",
     description:
       "Declarative HCL resources for managing Waymark release channels and webhook subscribers in GitOps pipelines.",
   },

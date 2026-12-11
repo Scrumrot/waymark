@@ -28,6 +28,8 @@ export const WebhookEndpointDetails = ({ record }: WebhookEndpointDetailsProps) 
       >
         <dt>Id</dt>
         <dd>{record.id}</dd>
+        <dt>Repository</dt>
+        <dd>{record.repo ?? "Not set"}</dd>
         <dt>Subscriber Label</dt>
         <dd>{record.label}</dd>
         <dt>Target URL</dt>
