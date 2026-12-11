@@ -4,6 +4,10 @@ dist/
 # The embedded database a local run keeps its data in.
 .data/
 .formation/lock
+.env
+.env.*
+!dev.env
+.neon
 
 # What Terraform keeps beside its files. The state holds the database's
 # password: deploy/terraform/aws/versions.tf says where it should live once

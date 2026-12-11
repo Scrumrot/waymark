@@ -8,7 +8,11 @@ dist/
 
 .git/
 .github/
+.agents/
 .formation/lock
+.neon
+.env
+.env.*
 
 # How it is deployed, which no image is built from. Terraform also keeps its
 # providers here (hundreds of megabytes) and its state, which holds the
